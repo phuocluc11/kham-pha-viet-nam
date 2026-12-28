@@ -24,6 +24,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Download real photos from Wikimedia Commons
+        run: python3 scripts/download-real-photos.py
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
         with:

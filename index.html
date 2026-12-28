@@ -11,6 +11,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
     
+    <script src="images/photo-files.js"></script>
+    <script src="images/photo-credits.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -1694,13 +1696,24 @@
                 .replace(/^-|-$/g, '') || 'dia-danh';
         }
 
+        function localPhotoPath(path) {
+            return window.photoFiles?.[path] || path;
+        }
+
+        function photoCreditLink(path) {
+            const credit = window.photoCredits?.[path];
+            if (!credit) return '';
+            const license = credit.license || 'Xem giấy phép';
+            return `<a href="${credit.source}" target="_blank" rel="noopener" class="text-xs font-semibold underline underline-offset-2" title="${license}">Ảnh: Wikimedia Commons · ${license}</a>`;
+        }
+
         provincesData.forEach(province => {
-            province.img = `images/provinces/${province.id}.jpg`;
+            province.img = localPhotoPath(`images/provinces/${province.id}.jpg`);
             province.details.danhlam.forEach(place => {
-                place.img = `images/landmarks/${landmarkSlug(place.title)}.jpg`;
+                place.img = localPhotoPath(`images/landmarks/${landmarkSlug(place.title)}.jpg`);
             });
             province.details.noinoitieng.forEach(place => {
-                place.img = `images/landmarks/${landmarkSlug(place.title)}.jpg`;
+                place.img = localPhotoPath(`images/landmarks/${landmarkSlug(place.title)}.jpg`);
             });
         });
 
@@ -1771,6 +1784,7 @@
                                 ${item.isCity ? `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-400 text-slate-900 shadow">★ TP TW</span>` : ''}
                                 <div class="absolute bottom-3 left-4 right-4 text-white flex items-center justify-between">
                                     <h3 class="text-xl font-extrabold drop-shadow">${item.name}</h3>
+                                    ${photoCreditLink(item.img)}
                                 </div>
                             </div>
 
@@ -1958,6 +1972,7 @@
                                 <div class="p-4 flex-grow">
                                     <h4 class="font-extrabold text-slate-900 text-base mb-1.5">${spot.title}</h4>
                                     <p class="text-slate-600 text-sm leading-relaxed">${spot.desc}</p>
+                                    <div class="mt-3 text-teal-700">${photoCreditLink(spot.img)}</div>
                                 </div>
                             </div>
                         `).join('')}
@@ -1976,6 +1991,7 @@
                                     </div>
                                     <h4 class="font-extrabold text-slate-900 text-lg mb-2">${place.title}</h4>
                                     <p class="text-slate-600 text-sm sm:text-base leading-relaxed">${place.desc}</p>
+                                    <div class="mt-3 text-rose-700">${photoCreditLink(place.img)}</div>
                                 </div>
                             </div>
                         `).join('')}
