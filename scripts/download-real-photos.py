@@ -51,7 +51,7 @@ def commons_candidates(title):
     params = {
         "action": "query",
         "generator": "search",
-        "gsrsearch": f'"{title}"',
+        "gsrsearch": title,
         "gsrnamespace": 6,
         "gsrlimit": 8,
         "prop": "imageinfo",
@@ -78,7 +78,7 @@ def commons_candidates(title):
         page_words = normalize_words(page_title)
         overlap = len(query_words & page_words)
         score = overlap / max(1, len(query_words))
-        if score < 0.34:
+        if score < 0.25:
             continue
         candidates.append((score, page_title, info))
 
@@ -106,7 +106,7 @@ def fetch_target(target):
     try:
         candidates = commons_candidates(title)
         if not candidates:
-            return path, title, None
+            return path, title, None, "no matching Commons files"
 
         score, file_title, info = candidates[0]
         request = urllib.request.Request(info["thumburl"], headers=HEADERS)
@@ -114,9 +114,9 @@ def fetch_target(target):
             image_data = response.read()
             content_type = response.headers.get_content_type()
         if content_type not in {"image/jpeg", "image/png", "image/webp"}:
-            return path, title, None
+            return path, title, None, f"unexpected image type: {content_type}"
         if len(image_data) < 5000:
-            return path, title, None
+            return path, title, None, f"image too small: {len(image_data)} bytes"
 
         extension = mimetypes.guess_extension(content_type) or ".jpg"
         actual_path = destination.with_suffix(extension)
@@ -134,25 +134,29 @@ def fetch_target(target):
             "license": metadata.get("LicenseShortName", {}).get("value", "See source"),
             "path": str(actual_path.relative_to(ROOT)),
         }
-        return path, title, (credit, str(actual_path.relative_to(ROOT)))
-    except (OSError, ValueError, urllib.error.URLError, json.JSONDecodeError):
-        return path, title, None
+        return path, title, (credit, str(actual_path.relative_to(ROOT))), None
+    except Exception as error:
+        reason = f"{type(error).__name__}: {getattr(error, 'code', '')} {getattr(error, 'reason', '')}".strip()
+        return path, title, None, reason
 
 
 def main():
     targets = read_targets()
     credits = {}
     photo_files = {}
+    failures = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
         futures = [executor.submit(fetch_target, target) for target in targets]
         for index, future in enumerate(concurrent.futures.as_completed(futures), 1):
-            path, title, result = future.result()
+            path, title, result, reason = future.result()
             credit = None
             if result:
                 credit, actual_path = result
                 photo_files[path] = actual_path
             if credit:
                 credits[actual_path] = credit
+            elif reason:
+                failures[reason] = failures.get(reason, 0) + 1
             if index % 10 == 0 or index == len(targets):
                 print(f"Processed {index}/{len(targets)} images; real photos: {len(credits)}")
             time.sleep(0.02)
@@ -169,6 +173,7 @@ def main():
     )
     coverage = len(credits) / max(1, len(targets))
     print(f"Downloaded {len(credits)}/{len(targets)} real photos ({coverage:.0%})")
+    print(f"Fetch failure reasons: {failures}")
     if coverage < 0.85:
         raise SystemExit("Too few real photos were downloaded; refusing to publish a mostly-illustrated site.")
 
