@@ -53,7 +53,7 @@ def commons_candidates(title):
         "generator": "search",
         "gsrsearch": f'"{title}"',
         "gsrnamespace": 6,
-        "gsrlimit": 12,
+        "gsrlimit": 8,
         "prop": "imageinfo",
         "iiprop": "url|extmetadata",
         "iiurlwidth": 1200,
@@ -61,7 +61,7 @@ def commons_candidates(title):
     }
     url = f"{COMMONS_API}?{urllib.parse.urlencode(params)}"
     request = urllib.request.Request(url, headers=HEADERS)
-    with open_with_retries(request, timeout=30) as response:
+    with open_with_retries(request, timeout=12) as response:
         payload = json.load(response)
 
     pages = payload.get("query", {}).get("pages", {})
@@ -87,17 +87,17 @@ def commons_candidates(title):
 
 
 def open_with_retries(request, timeout):
-    for attempt in range(5):
+    for attempt in range(3):
         try:
             return urllib.request.urlopen(request, timeout=timeout)
         except urllib.error.HTTPError as error:
-            if error.code not in {429, 500, 502, 503, 504} or attempt == 4:
+            if error.code not in {429, 500, 502, 503, 504} or attempt == 2:
                 raise
-            time.sleep(2 ** attempt)
+            time.sleep(1 + attempt)
         except urllib.error.URLError:
-            if attempt == 4:
+            if attempt == 2:
                 raise
-            time.sleep(2 ** attempt)
+            time.sleep(1 + attempt)
 
 
 def fetch_target(target):
@@ -110,7 +110,7 @@ def fetch_target(target):
 
         score, file_title, info = candidates[0]
         request = urllib.request.Request(info["thumburl"], headers=HEADERS)
-        with open_with_retries(request, timeout=45) as response:
+        with open_with_retries(request, timeout=20) as response:
             image_data = response.read()
             content_type = response.headers.get_content_type()
         if content_type not in {"image/jpeg", "image/png", "image/webp"}:
@@ -143,7 +143,7 @@ def main():
     targets = read_targets()
     credits = {}
     photo_files = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
         futures = [executor.submit(fetch_target, target) for target in targets]
         for index, future in enumerate(concurrent.futures.as_completed(futures), 1):
             path, title, result = future.result()
@@ -153,7 +153,7 @@ def main():
                 photo_files[path] = actual_path
             if credit:
                 credits[actual_path] = credit
-            if index % 20 == 0 or index == len(targets):
+            if index % 10 == 0 or index == len(targets):
                 print(f"Processed {index}/{len(targets)} images; real photos: {len(credits)}")
             time.sleep(0.02)
 
