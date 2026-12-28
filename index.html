@@ -1684,6 +1684,10 @@
             }
         ];
 
+        provincesData.forEach(province => {
+            province.img = createFallbackSvg(province.name, province.region);
+        });
+
         const regionStyles = {
             bac: { badge: "bg-teal-100 text-teal-800 border-teal-200", tag: "bg-teal-600 text-white", label: "Miền Bắc" },
             trung: { badge: "bg-orange-100 text-orange-800 border-orange-200", tag: "bg-orange-500 text-white", label: "Miền Trung" },
