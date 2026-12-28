@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khám Phá 3 Miền & 34 Tỉnh Thành Việt Nam (Sau Sáp Nhập 2025)</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Be Vietnam Pro -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Be Vietnam Pro"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html { scroll-behavior: smooth; }
+        body {
+            background-color: #f8fafc;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(20, 184, 166, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(249, 115, 22, 0.08) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(34, 197, 94, 0.08) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: #1e293b;
+        }
+
+        /* Hiệu ứng NỔI LÊN & PHÁT SÁNG (Lift & Glow) khi di chuột vào 3 khung miền */
+        .region-card {
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border: 2px solid transparent;
+        }
+        .card-bac { border-color: rgba(13, 148, 136, 0.2); }
+        .card-bac:hover {
+            transform: translateY(-14px) scale(1.02);
+            border-color: #0d9488;
+            box-shadow: 0 25px 50px -12px rgba(13, 148, 136, 0.28), 0 0 28px rgba(20, 184, 166, 0.48), 0 0 48px rgba(225, 29, 72, 0.2);
+        }
+        .card-trung { border-color: rgba(249, 115, 22, 0.2); }
+        .card-trung:hover {
+            transform: translateY(-14px) scale(1.02);
+            border-color: #f97316;
+            box-shadow: 0 25px 50px -12px rgba(249, 115, 22, 0.3), 0 0 28px rgba(251, 146, 60, 0.52), 0 0 48px rgba(14, 165, 233, 0.22);
+        }
+        .card-nam { border-color: rgba(22, 163, 74, 0.2); }
+        .card-nam:hover {
+            transform: translateY(-14px) scale(1.02);
+            border-color: #16a34a;
+            box-shadow: 0 25px 50px -12px rgba(22, 163, 74, 0.28), 0 0 28px rgba(34, 197, 94, 0.48), 0 0 48px rgba(234, 179, 8, 0.28);
+        }
+
+        /* Hiệu ứng thẻ tỉnh thành */
+        .province-card {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .province-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 30px -10px rgba(15, 23, 42, 0.16);
+        }
+        .province-card:hover .card-img {
+            transform: scale(1.08);
+        }
+        .card-img {
+            transition: transform 0.5s ease;
+        }
+
+        /* Modal Animation */
+        .modal-backdrop {
+            backdrop-filter: blur(8px);
+            transition: opacity 0.25s ease;
+        }
+        .modal-panel {
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+        }
+
+        /* Tùy chỉnh thanh cuộn cho Modal & Tabs */
+        .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 99px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Emoji bay nhẹ */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+        .animate-float-delay { animation: float 3.6s ease-in-out infinite 0.7s; }
+
+        /* Active tab style */
+        .tab-btn { transition: all 0.2s ease; }
+        .tab-btn.active {
+            background-color: #0f172a;
+            color: #ffffff;
+            box-shadow: 0 6px 16px -4px rgba(15, 23, 42, 0.35);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- THANH ĐIỀU HƯỚNG (NAVBAR) -->
+    <nav class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-2.5 font-extrabold text-lg sm:text-xl text-slate-900">
+                <span class="text-2xl">🇻🇳</span>
+                <span>Việt Nam <span class="text-teal-600">34 Tỉnh Thành</span></span>
+            </a>
+            <div class="flex items-center gap-2 sm:gap-4 text-sm sm:text-base font-semibold">
+                <a href="#ba-mien" class="px-3 py-1.5 rounded-xl text-slate-700 hover:bg-slate-100 transition">3 Miền</a>
+                <a href="#danh-sach-34" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition shadow-sm">Tra cứu 34 tỉnh</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO BANNER -->
+    <header class="relative pt-12 pb-10 px-4 sm:px-6 lg:px-8 text-center max-w-6xl mx-auto w-full">
+        <div class="flex justify-center items-center gap-3 sm:gap-5 text-3xl sm:text-4xl mb-5 select-none">
+            <span class="animate-float inline-block">🇻🇳</span>
+            <span class="animate-float-delay inline-block">🗺️</span>
+            <span class="animate-float inline-block">🏛️</span>
+            <span class="animate-float-delay inline-block">🍜</span>
+            <span class="animate-float inline-block">🏖️</span>
+            <span class="animate-float-delay inline-block">🏔️</span>
+        </div>
+
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-100 text-amber-800 font-bold text-sm mb-4 border border-amber-200 shadow-sm">
+            <span>🎓</span> Dự án STEM • Cập nhật sáp nhập hành chính 2025
+        </div>
+
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 leading-tight mb-5">
+            Khám Phá <span class="bg-gradient-to-r from-teal-600 via-orange-500 to-green-600 bg-clip-text text-transparent">3 Miền Việt Nam</span>
+        </h1>
+        
+        <p class="text-lg sm:text-xl text-slate-600 max-w-3xl mx-auto leading-relaxed font-medium">
+            Cẩm nang tương tác về <span class="font-bold text-slate-900">6 thành phố trực thuộc Trung ương</span> và <span class="font-bold text-slate-900">28 tỉnh</span> mới. 
+            Bấm vào từng tỉnh thành để xem chi tiết <span class="text-teal-700 font-semibold">văn hóa, truyền thống, nguồn gốc, khí hậu & danh lam thắng cảnh</span>!
+        </p>
+
+        <div class="mt-7 flex flex-wrap justify-center gap-3 text-sm sm:text-base font-bold">
+            <a href="#ba-mien" class="px-6 py-3 rounded-2xl bg-slate-900 text-white hover:bg-slate-800 shadow-lg hover:shadow-xl transition flex items-center gap-2">
+                <span>🧭</span> Khám phá 3 Miền
+            </a>
+            <a href="#danh-sach-34" class="px-6 py-3 rounded-2xl bg-white text-slate-800 border-2 border-slate-200 hover:border-slate-400 shadow-sm transition flex items-center gap-2">
+                <span>📋</span> Xem 34 Tỉnh Thành
+            </a>
+        </div>
+    </header>
+
+    <!-- PHẦN 1: 3 KHUNG LỚN ĐẠI DIỆN 3 MIỀN (NỔI LÊN & PHÁT SÁNG) -->
+    <section id="ba-mien" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+
+            <!-- MIỀN BẮC -->
+            <article class="region-card card-bac bg-white rounded-3xl p-7 shadow-md flex flex-col justify-between cursor-pointer" onclick="jumpToFilter('bac')">
+                <div>
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-teal-500 to-rose-500 flex items-center justify-center text-3xl shadow-md">🏔️</div>
+                        <span class="px-4 py-1.5 rounded-full text-sm font-bold bg-teal-50 text-teal-700 border border-teal-200">15 tỉnh, thành</span>
+                    </div>
+                    <h2 class="text-3xl font-extrabold text-slate-900 mb-3 flex items-center gap-2">Miền Bắc <span class="text-rose-500 text-2xl">🌸</span></h2>
+                    <p class="text-slate-600 text-base leading-relaxed mb-5">
+                        Cái nôi của nền văn hóa Việt cổ với 4 mùa rõ rệt. Hội tụ núi non Tây Bắc hùng vĩ, kỳ quan vịnh Hạ Long và đồng bằng sông Hồng trù phú.
+                    </p>
+                    <div class="bg-teal-50/70 rounded-2xl p-4 mb-5 border border-teal-100">
+                        <div class="text-xs font-bold text-teal-800 uppercase tracking-wider mb-2">✨ Nét tiêu biểu</div>
+                        <div class="flex flex-wrap gap-2 text-sm font-semibold text-slate-800">
+                            <span class="bg-white px-2.5 py-1 rounded-xl shadow-sm">🍜 Phở Hà Nội</span>
+                            <span class="bg-white px-2.5 py-1 rounded-xl shadow-sm">🚢 Vịnh Hạ Long</span>
+                            <span class="bg-white px-2.5 py-1 rounded-xl shadow-sm">🌾 Fansipan</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 mb-6" id="badges-bac"></div>
+                </div>
+                <button type="button" onclick="event.stopPropagation(); jumpToFilter('bac')" class="w-full py-3.5 rounded-2xl font-bold text-white bg-gradient-to-r from-teal-600 to-rose-500 hover:from-teal-700 hover:to-rose-600 shadow-md transition text-base">
+                    Xem 15 tỉnh Miền Bắc →
+                </button>
+            </article>
+
+            <!-- MIỀN TRUNG -->
+            <article class="region-card card-trung bg-white rounded-3xl p-7 shadow-md flex flex-col justify-between cursor-pointer" onclick="jumpToFilter('trung')">
+                <div>
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-orange-500 to-sky-500 flex items-center justify-center text-3xl shadow-md">🏖️</div>
+                        <span class="px-4 py-1.5 rounded-full text-sm font-bold bg-orange-50 text-orange-700 border border-orange-200">11 tỉnh, thành</span>
+                    </div>
+                    <h2 class="text-3xl font-extrabold text-slate-900 mb-3 flex items-center gap-2">Miền Trung <span class="text-orange-500 text-2xl">🏮</span></h2>
+                    <p class="text-slate-600 text-base leading-relaxed mb-5">
+                        Dải đất nối liền hai miền Nam - Bắc, ôm trọn những bãi biển xanh ngắt, di sản thế giới và đại ngàn Tây Nguyên lộng gió đầy bản sắc.
+                    </p>
+                    <div class="bg-orange-50/70 rounded-2xl p-4 mb-5 border border-orange-100">
+                        <div class="text-xs font-bold text-orange-800 uppercase tracking-wider mb-2">✨ Nét tiêu biểu</div>
+                        <div class="flex flex-wrap gap-2 text-sm font-semibold text-slate-800">
+                            <span class="bg-white px-2.5 py-1 rounded-xl shadow-sm">🍲 Bún bò Huế</span>
+                            <span class="bg-white px-2.5 py-1 rounded-xl shadow-sm">🏮 Hội An</span>
+                            <span class="bg-white px-2.5 py-1 rounded-xl shadow-sm">🐉 Cầu Rồng</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 mb-6" id="badges-trung"></div>
+                </div>
+                <button type="button" onclick="event.stopPropagation(); jumpToFilter('trung')" class="w-full py-3.5 rounded-2xl font-bold text-white bg-gradient-to-r from-orange-500 to-sky-500 hover:from-orange-600 hover:to-sky-600 shadow-md transition text-base">
+                    Xem 11 tỉnh Miền Trung →
+                </button>
+            </article>
+
+            <!-- MIỀN NAM -->
+            <article class="region-card card-nam bg-white rounded-3xl p-7 shadow-md flex flex-col justify-between cursor-pointer" onclick="jumpToFilter('nam')">
+                <div>
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-green-500 to-amber-400 flex items-center justify-center text-3xl shadow-md">🌴</div>
+                        <span class="px-4 py-1.5 rounded-full text-sm font-bold bg-green-50 text-green-700 border border-green-200">8 tỉnh, thành</span>
+                    </div>
+                    <h2 class="text-3xl font-extrabold text-slate-900 mb-3 flex items-center gap-2">Miền Nam <span class="text-amber-500 text-2xl">☀️</span></h2>
+                    <p class="text-slate-600 text-base leading-relaxed mb-5">
+                        Vùng đất năng động, phóng khoáng với sông nước Cửu Long trù phú và trung tâm kinh tế sôi động nhất cả nước. Nắng ấm quanh năm.
+                    </p>
+                    <div class="bg-green-50/70 rounded-2xl p-4 mb-5 border border-green-100">
+                        <div class="text-xs font-bold text-green-800 uppercase tracking-wider mb-2">✨ Nét tiêu biểu</div>
+                        <div class="flex flex-wrap gap-2 text-sm font-semibold text-slate-800">
+                            <span class="bg-white px-2.5 py-1 rounded-xl shadow-sm">🥖 Bánh mì</span>
+                            <span class="bg-white px-2.5 py-1 rounded-xl shadow-sm">🛶 Chợ nổi</span>
+                            <span class="bg-white px-2.5 py-1 rounded-xl shadow-sm">🏙️ Landmark 81</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 mb-6" id="badges-nam"></div>
+                </div>
+                <button type="button" onclick="event.stopPropagation(); jumpToFilter('nam')" class="w-full py-3.5 rounded-2xl font-bold text-white bg-gradient-to-r from-green-600 to-amber-500 hover:from-green-700 hover:to-amber-600 shadow-md transition text-base">
+                    Xem 8 tỉnh Miền Nam →
+                </button>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- PHẦN 2: DANH SÁCH 34 TỈNH THÀNH CÓ ẢNH & BẤM XEM CHI TIẾT -->
+    <section id="danh-sach-34" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full flex-grow">
+        <div class="bg-white rounded-3xl p-5 sm:p-8 lg:p-10 shadow-lg border border-slate-200/80">
+            <div class="text-center max-w-3xl mx-auto mb-8">
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-3">
+                    📋 34 Tỉnh, Thành Phố Việt Nam Mới
+                </h2>
+                <p class="text-slate-600 text-base sm:text-lg">
+                    Bấm vào <span class="font-bold text-slate-900 underline decoration-teal-500 decoration-2">bất kỳ thẻ tỉnh thành nào</span> bên dưới để mở hồ sơ chi tiết gồm 6 mục thông tin!
+                </p>
+            </div>
+
+            <!-- Thanh tìm kiếm & nút lọc -->
+            <div class="flex flex-col lg:flex-row gap-4 justify-between items-center mb-7">
+                <div class="relative w-full lg:w-96">
+                    <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 text-xl pointer-events-none">🔍</span>
+                    <input 
+                        type="text" 
+                        id="search-input" 
+                        placeholder="Tìm tên tỉnh mới hoặc cũ (vd: Hội An, Hà Giang...)" 
+                        class="w-full pl-12 pr-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-slate-900 focus:outline-none text-base font-medium transition bg-slate-50 focus:bg-white"
+                    >
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-2" id="filter-buttons">
+                    <button data-filter="all" class="filter-btn px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base bg-slate-900 text-white shadow-sm transition">Tất cả (34)</button>
+                    <button data-filter="bac" class="filter-btn px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base bg-teal-50 text-teal-800 hover:bg-teal-100 border border-teal-200 transition">🏔️ Miền Bắc (15)</button>
+                    <button data-filter="trung" class="filter-btn px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base bg-orange-50 text-orange-800 hover:bg-orange-100 border border-orange-200 transition">🏖️ Miền Trung (11)</button>
+                    <button data-filter="nam" class="filter-btn px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base bg-green-50 text-green-800 hover:bg-green-100 border border-green-200 transition">🌴 Miền Nam (8)</button>
+                </div>
+            </div>
+
+            <div class="text-sm font-semibold text-slate-500 mb-5 flex justify-between items-center">
+                <span id="result-count">Đang hiển thị 34 / 34 tỉnh, thành phố</span>
+                <span class="hidden sm:inline text-teal-700">★ Đánh dấu 6 Thành phố trực thuộc TW</span>
+            </div>
+
+            <!-- Lưới thẻ tỉnh thành -->
+            <div id="provinces-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+            <!-- Trạng thái trống -->
+            <div id="empty-state" class="hidden text-center py-14">
+                <div class="text-5xl mb-3">🧐</div>
+                <h3 class="text-xl font-bold text-slate-800 mb-1">Không tìm thấy tỉnh, thành nào</h3>
+                <p class="text-slate-500">Thử nhập tên tỉnh khác xem sao nhé!</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- MODAL CHI TIẾT TỈNH THÀNH (6 TABS CHIA NHỎ RÕ RÀNG) -->
+    <div id="province-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 lg:p-6">
+        <!-- Nền mờ -->
+        <div class="modal-backdrop absolute inset-0 bg-slate-900/70" onclick="closeModal()"></div>
+        
+        <!-- Hộp nội dung -->
+        <div id="modal-panel" class="modal-panel relative w-full max-w-5xl max-h-[94vh] bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col z-10 scale-95 opacity-0">
+            
+            <!-- Ảnh bìa lớn trên cùng -->
+            <div class="relative h-52 sm:h-64 shrink-0 bg-slate-800 overflow-hidden">
+                <img id="modal-hero-img" src="" alt="" class="w-full h-full object-cover" onerror="handleImgError(this, currentModalProvince)">
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/40 to-transparent"></div>
+                
+                <!-- Nút đóng -->
+                <button onclick="closeModal()" aria-label="Đóng" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/20 hover:bg-white/40 backdrop-blur-md text-white flex items-center justify-center text-xl font-bold transition shadow-md">
+                    ✕
+                </button>
+
+                <!-- Tiêu đề trên ảnh bìa -->
+                <div class="absolute bottom-4 left-5 right-5 sm:bottom-6 sm:left-8 sm:right-8 text-white">
+                    <div class="flex flex-wrap items-center gap-2 mb-2">
+                        <span id="modal-region-badge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-teal-500 text-white shadow"></span>
+                        <span id="modal-city-badge" class="hidden px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-slate-900 shadow">★ TP Trực thuộc TW</span>
+                        <span id="modal-merge-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-white/20 backdrop-blur-md text-white border border-white/30"></span>
+                    </div>
+                    <h2 id="modal-title" class="text-3xl sm:text-4xl font-extrabold tracking-tight drop-shadow-md"></h2>
+                    <p id="modal-subtitle" class="text-sm sm:text-base text-slate-200 font-medium mt-1 drop-shadow"></p>
+                </div>
+            </div>
+
+            <!-- Thanh Tabs 6 mục -->
+            <div class="bg-slate-100 border-b border-slate-200 px-3 sm:px-6 py-3 shrink-0 overflow-x-auto custom-scroll">
+                <div class="flex items-center gap-2 min-w-max" id="modal-tabs">
+                    <button data-tab="vanhoa" class="tab-btn active px-4 py-2 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-200 flex items-center gap-1.5">🏛️ Văn hóa - Xã hội</button>
+                    <button data-tab="truyenthong" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-200 flex items-center gap-1.5">🎉 Truyền thống</button>
+                    <button data-tab="nguongoc" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-200 flex items-center gap-1.5">📜 Nguồn gốc & Thời gian</button>
+                    <button data-tab="dacdiem" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-200 flex items-center gap-1.5">⭐ Đặc điểm tiêu biểu</button>
+                    <button data-tab="danhlam" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-200 flex items-center gap-1.5">🏞️ Danh lam thắng cảnh</button>
+                    <button data-tab="noinoitieng" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-200 flex items-center gap-1.5">📍 Các nơi nổi tiếng</button>
+                </div>
+            </div>
+
+            <!-- Nội dung chi tiết của từng Tab -->
+            <div id="modal-body" class="p-5 sm:p-8 overflow-y-auto custom-scroll flex-grow bg-slate-50/70"></div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 text-slate-300 py-8 px-4 text-center mt-auto">
+        <div class="max-w-4xl mx-auto">
+            <p class="text-lg font-bold text-white mb-1.5">🇻🇳 Dự án STEM: Khám Phá 3 Miền & 34 Tỉnh Thành Việt Nam</p>
+            <p class="text-sm text-slate-400">
+                Tổng hợp theo đơn vị hành chính cấp tỉnh năm 2025 (6 TP trực thuộc TW & 28 tỉnh). Thiết kế 1 file HTML duy nhất, tương thích GitHub Pages.
+            </p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT: DỮ LIỆU ĐẦY ĐỦ 34 TỈNH THÀNH & LOGIC TƯƠNG TÁC -->
+    <script>
+        // Tạo ảnh SVG dự phòng đẹp mắt nếu mất mạng khi chấm thi (không bao giờ vỡ ảnh)
+        function createFallbackSvg(name, region, emoji) {
+            const colors = {
+                bac: ['#0d9488', '#e11d48'],
+                trung: ['#f97316', '#0284c7'],
+                nam: ['#16a34a', '#eab308']
+            };
+            const [c1, c2] = colors[region] || ['#334155', '#0f172a'];
+            const svg = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+                    <defs>
+                        <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="${c1}" />
+                            <stop offset="100%" stop-color="${c2}" />
+                        </linearGradient>
+                    </defs>
+                    <rect width="800" height="500" fill="url(#g)" />
+                    <circle cx="700" cy="100" r="140" fill="white" fill-opacity="0.1" />
+                    <circle cx="120" cy="420" r="180" fill="white" fill-opacity="0.08" />
+                    <text x="400" y="215" font-size="92" text-anchor="middle">${emoji}</text>
+                    <text x="400" y="310" font-family="Be Vietnam Pro, sans-serif" font-size="44" font-weight="800" fill="white" text-anchor="middle">${name}</text>
+                    <text x="400" y="355" font-family="Be Vietnam Pro, sans-serif" font-size="22" font-weight="500" fill="white" fill-opacity="0.88" text-anchor="middle">Việt Nam — 34 Tỉnh Thành 2025</text>
+                </svg>`;
+            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+        }
+
+        function handleImgError(imgEl, province) {
+            if (!imgEl || !province) return;
+            imgEl.onerror = null;
+            imgEl.src = createFallbackSvg(province.name, province.region, province.emoji);
+        }
+
+        // Dữ liệu 34 tỉnh, thành phố (15 Bắc + 11 Trung + 8 Nam = 34)
+        const provincesData = [
+            // ================= MIỀN BẮC (15) =================
+            {
+                id: "ha-noi", name: "TP. Hà Nội", region: "bac", isCity: true, emoji: "🏛️",
+                mergedFrom: "Giữ nguyên (Thủ đô)",
+                note: "Thủ đô ngàn năm văn hiến, trung tâm chính trị - văn hóa của cả nước",
+                img: "https://images.unsplash.com/photo-1509030450996-dd1a26dda07a?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Người Hà Nội nổi tiếng thanh lịch, hiếu khách, tinh tế trong giao tiếp và lối sống chậm rãi giữa nhịp sống hiện đại.",
+                        ngonNgu: "Giọng Hà Nội chuẩn là đại diện tiêu biểu của tiếng Việt phổ thông; đậm đà văn hóa thơ ca, ca trù, chèo.",
+                        kinhTeGiaoDuc: "Tập trung nhiều trường đại học hàng đầu, viện nghiên cứu, trung tâm công nghệ cao và dịch vụ tài chính."
+                    },
+                    truyenthong: {
+                        leHoi: "Lễ hội Chùa Hương, lễ hội Gióng (đền Sóc), hội Cổ Loa, lễ hội Đống Đa.",
+                        langNghe: "Gốm Bát Tràng, lụa Vạn Phúc, nón lá làng Chuông, đúc đồng Ngũ Xã.",
+                        amThuc: "Phở bò Hà Nội, bún chả, chả cá Lã Vọng, cốm làng Vòng, cà phê trứng."
+                    },
+                    nguongoc: {
+                        lichSu: "Được vua Lý Công Uẩn chọn làm kinh đô Đại Việt năm 1010 với tên gọi Thăng Long.",
+                        mocThoiGian: "1010: Dời đô về Thăng Long • 1831: Đổi tên Hà Nội • 1945: Thủ đô nước Việt Nam mới • 2008: Mở rộng địa giới hành chính.",
+                        sapNhap2025: "Giữ nguyên vị thế Thủ đô, không sáp nhập với tỉnh khác theo Nghị quyết 2025."
+                    },
+                    dacdiem: {
+                        diaLy: "Nằm ở trung tâm đồng bằng sông Hồng, có sông Hồng và sông Đà chảy qua.",
+                        khiHau: "Nhiệt đới gió mùa ẩm, có 4 mùa Xuân - Hạ - Thu - Đông rõ rệt.",
+                        bieuTuong: "Tháp Rùa Hồ Gươm, Khuê Văn Các (Văn Miếu) và hoa sen Tây Hồ."
+                    },
+                    danhlam: [
+                        { title: "Hồ Hoàn Kiếm & Đền Ngọc Sơn", desc: "Trái tim của Thủ đô, gắn liền với truyền thuyết vua Lê Lợi trả gươm." },
+                        { title: "Văn Miếu - Quốc Tử Giám", desc: "Trường đại học đầu tiên của Việt Nam, biểu tượng hiếu học ngàn đời." },
+                        { title: "Hồ Tây & Chùa Trấn Quốc", desc: "Hồ nước tự nhiên lớn nhất nội thành, nổi tiếng với hoàng hôn tuyệt đẹp." }
+                    ],
+                    noinoitieng: [
+                        { title: "Lăng Chủ tịch Hồ Chí Minh & Quảng trường Ba Đình", desc: "Di tích lịch sử thiêng liêng nơi Bác đọc Tuyên ngôn Độc lập." },
+                        { title: "Phố cổ Hà Nội (36 phố phường)", desc: "Khu phố sầm uất lưu giữ kiến trúc và ẩm thực trăm năm." },
+                        { title: "Hoàng Thành Thăng Long", desc: "Di sản Văn hóa Thế giới được UNESCO công nhận." }
+                    ]
+                }
+            },
+            {
+                id: "hai-phong", name: "TP. Hải Phòng", region: "bac", isCity: true, emoji: "🚢",
+                mergedFrom: "TP. Hải Phòng + Hải Dương",
+                note: "Thành phố hoa phượng đỏ, trung tâm cảng biển & công nghiệp lớn miền Bắc",
+                img: "https://images.unsplash.com/photo-1570366583862-f91883984fde?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Người Hải Phòng thẳng thắn, hào sảng, trọng nghĩa khí; kết hợp hài hòa với nét hiếu học của xứ Đông (Hải Dương cũ).",
+                        ngonNgu: "Giọng Bắc khỏe khoắn, giàu năng lượng; văn hóa biển hòa quyện cùng văn hóa đồng bằng Bắc Bộ.",
+                        kinhTeGiaoDuc: "Cửa ngõ giao thương đường biển lớn nhất miền Bắc, mạnh về logistics, cảng biển và công nghiệp chế tạo."
+                    },
+                    truyenthong: {
+                        leHoi: "Lễ hội Hoa Phượng Đỏ, chọi trâu Đồ Sơn, lễ hội Côn Sơn - Kiếp Bạc.",
+                        langNghe: "Gốm Chu Đậu, chạm khắc gỗ Đông Giao, làm bánh đậu xanh.",
+                        amThuc: "Bánh đa cua, nem cua bể, bánh mì que cay, bánh đậu xanh Hải Dương."
+                    },
+                    nguongoc: {
+                        lichSu: "Vùng đất gắn liền với chiến thắng Bạch Đằng lẫy lừng và văn hiến xứ Đông.",
+                        mocThoiGian: "1888: Thành lập TP. Hải Phòng • 1976: Thành phố trực thuộc TW • 2025: Hợp nhất với Hải Dương.",
+                        sapNhap2025: "Hợp nhất TP. Hải Phòng và tỉnh Hải Dương, mở rộng không gian đô thị - công nghiệp - văn hóa."
+                    },
+                    dacdiem: {
+                        diaLy: "Nằm ven vịnh Bắc Bộ, sở hữu hệ thống cảng nước sâu Lạch Huyện và quần đảo Cát Bà.",
+                        khiHau: "Cận nhiệt đới ẩm, mát mẻ hơn nhờ gió biển vào mùa hè.",
+                        bieuTuong: "Hoa phượng đỏ, Nhà hát lớn Hải Phòng và đảo ngọc Cát Bà."
+                    },
+                    danhlam: [
+                        { title: "Quần đảo Cát Bà & Vịnh Lan Hạ", desc: "Khu dự trữ sinh quyển thế giới với hàng trăm đảo đá vôi kỳ vĩ." },
+                        { title: "Bãi biển Đồ Sơn", desc: "Khu nghỉ mát biển lâu đời nổi tiếng miền Bắc." },
+                        { title: "Khu di tích Côn Sơn - Kiếp Bạc", desc: "Danh thắng gắn với anh hùng dân tộc Trần Hưng Đạo và Nguyễn Trãi." }
+                    ],
+                    noinoitieng: [
+                        { title: "Nhà hát lớn TP. Hải Phòng", desc: "Công trình kiến trúc Pháp cổ tuyệt đẹp ở trung tâm." },
+                        { title: "Tuyệt Tình Cốc (Trại Sơn)", desc: "Điểm check-in nổi tiếng với hồ nước xanh ngọc bích." },
+                        { title: "Chợ Ga & Phố ẩm thực Hải Phòng", desc: "Thiên đường 'food tour' nổi tiếng của giới trẻ." }
+                    ]
+                }
+            },
+            {
+                id: "quang-ninh", name: "Quảng Ninh", region: "bac", isCity: false, emoji: "⛵",
+                mergedFrom: "Giữ nguyên",
+                note: "Kỳ quan thiên nhiên thế giới Vịnh Hạ Long & vùng mỏ anh hùng",
+                img: "https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Cần cù, kỷ luật từ truyền thống công nhân vùng mỏ; thân thiện và hiện đại trong làm du lịch quốc tế.",
+                        ngonNgu: "Đa dạng văn hóa của người Kinh, Dao, Tày, Sán Dìu vùng Đông Bắc.",
+                        kinhTeGiaoDuc: "Đi đầu về chuyển đổi từ 'nâu' (than đá) sang 'xanh' (du lịch, dịch vụ biển, kinh tế cửa khẩu)."
+                    },
+                    truyenthong: {
+                        leHoi: "Lễ hội Yên Tử, Carnaval Hạ Long, lễ hội đền Cửa Ông.",
+                        langNghe: "Khai thác & chế tác than đá nghệ thuật, gốm Đông Triều, đóng tàu.",
+                        amThuc: "Chả mực Hạ Long, sá sùng Vân Đồn, sam biển, sữa chua trân châu."
+                    },
+                    nguongoc: {
+                        lichSu: "Từng là thương cảng Vân Đồn sầm uất từ thời nhà Lý, Trần.",
+                        mocThoiGian: "1963: Thành lập tỉnh Quảng Ninh • 1994: Vịnh Hạ Long được UNESCO công nhận Di sản Thế giới.",
+                        sapNhap2025: "Giữ nguyên địa giới hành chính tỉnh Quảng Ninh."
+                    },
+                    dacdiem: {
+                        diaLy: "Vừa có biển đảo, vừa có núi non và đường biên giới với Trung Quốc.",
+                        khiHau: "Bốn mùa rõ rệt, mùa hè lý tưởng để tắm biển và nghỉ dưỡng.",
+                        bieuTuong: "Hòn Trống Mái (Vịnh Hạ Long) và đỉnh thiêng Yên Tử."
+                    },
+                    danhlam: [
+                        { title: "Vịnh Hạ Long", desc: "Di sản thiên nhiên thế giới với hơn 1.600 hòn đảo đá vôi kỳ ảo." },
+                        { title: "Núi Yên Tử", desc: "Kinh đô Phật giáo Trúc Lâm Việt Nam do vua Trần Nhân Tông sáng lập." },
+                        { title: "Đảo Cô Tô", desc: "Thiên đường biển xanh cát trắng hoang sơ bậc nhất miền Bắc." }
+                    ],
+                    noinoitieng: [
+                        { title: "Bảo tàng Quảng Ninh", desc: "Công trình kiến trúc kính đen mô phỏng khối than đá cực ấn tượng." },
+                        { title: "Bình Liêu (Sống lưng khủng long)", desc: "Cung đường biên giới đẹp như tranh vẽ mùa cỏ lau." },
+                        { title: "Khu vui chơi Sun World Hạ Long", desc: "Tổ hợp cáp treo và công viên giải trí hàng đầu." }
+                    ]
+                }
+            },
+            {
+                id: "bac-ninh", name: "Bắc Ninh", region: "bac", isCity: false, emoji: "🎶",
+                mergedFrom: "Bắc Ninh + Bắc Giang",
+                note: "Vùng đất Kinh Bắc quan họ trữ tình & trung tâm công nghệ cao",
+                img: "https://images.unsplash.com/photo-1583417319070-4a69db38a482?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Trọng tình nghĩa, mến khách, nổi tiếng với truyền thống hiếu học và làn điệu dân ca Quan họ.",
+                        ngonNgu: "Chất giọng mềm mại, ngọt ngào của vùng đất Kinh Bắc cổ.",
+                        kinhTeGiaoDuc: "Thu hút đầu tư FDI hàng đầu cả nước, là thủ phủ sản xuất linh kiện điện tử."
+                    },
+                    truyenthong: {
+                        leHoi: "Hội Lim, lễ hội đền Đô, hội Tây Yên Tử, lễ hội chùa Bổ Đà.",
+                        langNghe: "Tranh dân gian Đông Hồ, gốm Phù Lãng, đúc đồng Đại Bái.",
+                        amThuc: "Bánh phu thê Đình Bảng, nem Bùi, vải thiều Lục Ngạn, mì Chũ."
+                    },
+                    nguongoc: {
+                        lichSu: "Vùng đất phát tích của vương triều nhà Lý - triều đại rực rỡ trong lịch sử.",
+                        mocThoiGian: "1831: Thành lập tỉnh Bắc Ninh • 2009: Dân ca Quan họ là Di sản UNESCO • 2025: Hợp nhất với Bắc Giang.",
+                        sapNhap2025: "Hợp nhất Bắc Ninh và Bắc Giang, tái hiện không gian văn hóa - kinh tế Kinh Bắc rộng lớn."
+                    },
+                    dacdiem: {
+                        diaLy: "Nằm ở cửa ngõ phía Đông Bắc Thủ đô Hà Nội, có sông Cầu và sông Đuống chảy qua.",
+                        khiHau: "Nhiệt đới gió mùa ẩm, mùa hè nhiều nắng tốt cho cây ăn quả (vải thiều).",
+                        bieuTuong: "Nón quai thao Quan họ và tranh Đông Hồ."
+                    },
+                    danhlam: [
+                        { title: "Chùa Phật Tích & Chùa Bút Tháp", desc: "Những ngôi cổ tự nổi tiếng với kiến trúc Phật giáo độc đáo." },
+                        { title: "Khu du lịch Tây Yên Tử", desc: "Quần thể tâm linh hùng vĩ giữa rừng xanh." },
+                        { title: "Cao nguyên Đồng Cao", desc: "Điểm cắm trại săn mây tuyệt đẹp." }
+                    ],
+                    noinoitieng: [
+                        { title: "Đền Đô (Cổ Pháp điện)", desc: "Nơi thờ 8 vị vua triều Lý." },
+                        { title: "Làng tranh Đông Hồ", desc: "Trải nghiệm tự tay in tranh dân gian trên giấy dó." },
+                        { title: "Thành cổ Bắc Ninh", desc: "Di tích kiến trúc quân sự cổ." }
+                    ]
+                }
+            },
+            {
+                id: "hung-yen", name: "Hưng Yên", region: "bac", isCity: false, emoji: "🍈",
+                mergedFrom: "Hưng Yên + Thái Bình",
+                note: "Vùng đất nhãn lồng Phố Hiến & vựa lúa trù phú ven biển",
+                img: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Chăm chỉ, chất phác, giàu truyền thống khoa bảng và nghệ thuật hát chèo.",
+                        ngonNgu: "Giọng đồng bằng Bắc Bộ rõ ràng, mộc mạc.",
+                        kinhTeGiaoDuc: "Phát triển mạnh nông nghiệp đặc sản, công nghiệp phụ trợ và kinh tế biển."
+                    },
+                    truyenthong: {
+                        leHoi: "Lễ hội Phố Hiến, lễ hội chùa Keo, lễ hội đền Trần.",
+                        langNghe: "Dệt đũi Nam Cao, chạm bạc Đồng Xâm, làm tương Bần.",
+                        amThuc: "Nhãn lồng Hưng Yên, bánh cáy Thái Bình, gà Đông Tảo, tương Bần."
+                    },
+                    nguongoc: {
+                        lichSu: "'Thứ nhất Kinh Kỳ, thứ nhì Phố Hiến' - thương cảng quốc tế sầm uất thế kỷ XVII.",
+                        mocThoiGian: "1831: Thành lập tỉnh Hưng Yên • 2025: Hợp nhất Hưng Yên và Thái Bình.",
+                        sapNhap2025: "Hợp nhất tỉnh Hưng Yên và tỉnh Thái Bình tạo thành tỉnh có cả đồng bằng lẫn đường bờ biển."
+                    },
+                    dacdiem: {
+                        diaLy: "Đồng bằng phù sa màu mỡ, kẹp giữa các nhánh sông Hồng và sông Luộc.",
+                        khiHau: "Ôn hòa vùng đồng bằng ven biển.",
+                        bieuTuong: "Nhãn lồng Phố Hiến và chùa Keo cổ kính."
+                    },
+                    danhlam: [
+                        { title: "Chùa Keo", desc: "Kiệt tác kiến trúc gỗ cổ truyền Việt Nam với gác chuông 3 tầng." },
+                        { title: "Quần thể di tích Phố Hiến", desc: "Văn Miếu Xích Đằng, chùa Chuông, hồ Bán Nguyệt." },
+                        { title: "Biển Vô Cực (Thụy Hải)", desc: "Điểm ngắm bình minh soi bóng mặt nước nổi tiếng." }
+                    ],
+                    noinoitieng: [
+                        { title: "Làng tương Bần Yên Nhân", desc: "Nổi tiếng với hương vị tương truyền thống." },
+                        { title: "Cồn Đen & Cồn Vành", desc: "Khu sinh quyển rừng ngập mặn ven biển." },
+                        { title: "Khu đô thị Ecopark / Ocean Park", desc: "Không gian xanh hiện đại cửa ngõ phía Đông." }
+                    ]
+                }
+            },
+            {
+                id: "ninh-binh", name: "Ninh Bình", region: "bac", isCity: false, emoji: "⛰️",
+                mergedFrom: "Ninh Bình + Hà Nam + Nam Định",
+                note: "Di sản Tràng An, cố đô Hoa Lư & vùng đất văn hiến Nam Bộ Bắc",
+                img: "https://images.unsplash.com/photo-1555921015-5532091f6026?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Cần cù, hiếu học, giàu truyền thống yêu nước và đời sống tín ngưỡng phong phú.",
+                        ngonNgu: "Đậm nét văn hóa đồng bằng Nam sông Hồng.",
+                        kinhTeGiaoDuc: "Du lịch sinh thái - tâm linh dẫn đầu miền Bắc kết hợp nông nghiệp và công nghiệp."
+                    },
+                    truyenthong: {
+                        leHoi: "Lễ hội Hoa Lư, lễ hội đền Trần (khai ấn), lễ hội chùa Tam Chúc, phủ Dầy.",
+                        langNghe: "Thêu ren Văn Lâm, đá mỹ nghệ Ninh Vân, đúc đồng Ý Yên.",
+                        amThuc: "Cơm cháy dê núi Ninh Bình, phở Nam Định, cá kho làng Vũ Đại."
+                    },
+                    nguongoc: {
+                        lichSu: "Từng là kinh đô Hoa Lư thời Đinh - Tiền Lê và quê hương của vương triều Trần.",
+                        mocThoiGian: "968: Đinh Bộ Lĩnh lập kinh đô Hoa Lư • 2014: Tràng An là Di sản Kép Thế giới • 2025: Hợp nhất 3 tỉnh.",
+                        sapNhap2025: "Hợp nhất Ninh Bình, Hà Nam và Nam Định thành tỉnh du lịch - văn hóa tầm cỡ."
+                    },
+                    dacdiem: {
+                        diaLy: "Núi đá vôi karst đan xen sông nước và vùng đồng bằng cửa biển.",
+                        khiHau: "Nhiệt đới gió mùa, mùa lúa chín (tháng 5-6) đẹp rực rỡ.",
+                        bieuTuong: "Thuyền nan Tràng An, Hang Múa và chùa Bái Đính."
+                    },
+                    danhlam: [
+                        { title: "Quần thể danh thắng Tràng An", desc: "Di sản Văn hóa và Thiên nhiên Thế giới (Hạ Long trên cạn)." },
+                        { title: "Tam Cốc - Bích Động & Hang Múa", desc: "Ngắm toàn cảnh sông Ngô Đồng uốn lượn giữa đồng lúa." },
+                        { title: "Chùa Tam Chúc & Chùa Bái Đính", desc: "Những quần thể chùa lớn nhất Việt Nam và khu vực." }
+                    ],
+                    noinoitieng: [
+                        { title: "Cố đô Hoa Lư", desc: "Kinh đô đầu tiên của nhà nước phong kiến tập quyền Việt Nam." },
+                        { title: "Vườn quốc gia Cúc Phương", desc: "Vườn quốc gia đầu tiên của Việt Nam." },
+                        { title: "Nhà thờ Phát Diệm", desc: "Kiến trúc kết hợp độc đáo giữa đình chùa Việt và nhà thờ phương Tây." }
+                    ]
+                }
+            },
+            {
+                id: "tuyen-quang", name: "Tuyên Quang", region: "bac", isCity: false, emoji: "🦌",
+                mergedFrom: "Tuyên Quang + Hà Giang",
+                note: "Cao nguyên đá Đồng Văn hùng vĩ & thủ đô kháng chiến Tân Trào",
+                img: "https://images.unsplash.com/photo-1589786742305-f24d19eedbe5?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Mộc mạc, kiên cường, giàu bản sắc vùng cao Đông Bắc.",
+                        ngonNgu: "Đa dạng ngôn ngữ của đồng bào Tày, Dao, H'Mông, Lô Lô, Kinh.",
+                        kinhTeGiaoDuc: "Phát triển du lịch khám phá địa chất, lâm nghiệp và nông sản vùng cao."
+                    },
+                    truyenthong: {
+                        leHoi: "Lễ hội Thành Tuyên (đèn Trung thu khổng lồ), chợ tình Khâu Vai, mùa hoa tam giác mạch.",
+                        langNghe: "Dệt lanh Lùng Tám, làm giấy dó, chưng cất rượu ngô men lá.",
+                        amThuc: "Thắng cố, cháo ấu tẩu, phở chua, cam sành Hàm Yên, bánh gai Chiêm Hóa."
+                    },
+                    nguongoc: {
+                        lichSu: "Thủ đô khu giải phóng Tân Trào năm 1945 và vùng địa đầu cực Bắc Tổ quốc.",
+                        mocThoiGian: "1945: Cách mạng Tháng Tám tại Tân Trào • 2010: Cao nguyên đá Đồng Văn gia nhập mạng lưới UNESCO • 2025: Hợp nhất.",
+                        sapNhap2025: "Hợp nhất Tuyên Quang và Hà Giang."
+                    },
+                    dacdiem: {
+                        diaLy: "Địa hình núi cao hiểm trở ở phía Bắc, chuyển tiếp xuống vùng đồi sông Lô.",
+                        khiHau: "Mát mẻ, mùa đông có thể rất lạnh trên đỉnh núi cao.",
+                        bieuTuong: "Cột cờ Lũng Cú, đèo Mã Pí Lèng và lễ hội đèn Trung thu."
+                    },
+                    danhlam: [
+                        { title: "Đèo Mã Pí Lèng & Sông Nho Quế", desc: "Một trong tứ đại đỉnh đèo Việt Nam với hẻm Tu Sản sâu nhất Đông Nam Á." },
+                        { title: "Cao nguyên đá Đồng Văn", desc: "Công viên địa chất toàn cầu UNESCO." },
+                        { title: "Hồ Na Hang", desc: "Được ví như 'Hạ Long giữa đại ngàn' với làn nước xanh thẳm." }
+                    ],
+                    noinoitieng: [
+                        { title: "Cột cờ Lũng Cú", desc: "Biểu tượng thiêng liêng nơi cực Bắc Việt Nam." },
+                        { title: "Khu di tích Tân Trào", desc: "Cây đa Tân Trào, đình Hồng Thái, lán Nà Nưa." },
+                        { title: "Làng Lô Lô Chải", desc: "Bản làng cổ tích ngay dưới chân cột cờ Lũng Cú." }
+                    ]
+                }
+            },
+            {
+                id: "cao-bang", name: "Cao Bằng", region: "bac", isCity: false, emoji: "🌊",
+                mergedFrom: "Giữ nguyên",
+                note: "Thác Bản Giốc tuyệt mỹ & suối Lê-nin xanh ngọc bích",
+                img: "https://images.unsplash.com/photo-1583417267826-aebc4d154b11?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Chân chất, hiền hòa, giàu truyền thống cách mạng.",
+                        ngonNgu: "Nổi bật với hát Then, đàn Tính của người Tày, Nùng.",
+                        kinhTeGiaoDuc: "Du lịch sinh thái - địa chất toàn cầu và kinh tế cửa khẩu."
+                    },
+                    truyenthong: {
+                        leHoi: "Lễ hội Nàng Hai, lễ hội Lồng Tồng (xuống đồng).",
+                        langNghe: "Rèn dao Phúc Sen, làm hương Phia Thắp, giấy bản Quốc Dân.",
+                        amThuc: "Bánh cuốn canh nóng, vịt quay 7 vị, phở chua Cao Bằng, hạt dẻ Trùng Khánh."
+                    },
+                    nguongoc: {
+                        lichSu: "Nơi Chủ tịch Hồ Chí Minh trở về nước năm 1941 để lãnh đạo cách mạng.",
+                        mocThoiGian: "1941: Bác Hồ về Pác Bó • 2018: Công viên địa chất Non nước Cao Bằng được UNESCO công nhận.",
+                        sapNhap2025: "Giữ nguyên địa giới hành chính tỉnh Cao Bằng."
+                    },
+                    dacdiem: {
+                        diaLy: "Vùng núi cao biên giới phía Đông Bắc, giàu hệ thống hang động và thác nước.",
+                        khiHau: "Khí hậu vùng núi mát mẻ quanh năm.",
+                        bieuTuong: "Thác Bản Giốc và núi Mắt Thần."
+                    },
+                    danhlam: [
+                        { title: "Thác Bản Giốc", desc: "Thác nước tự nhiên lớn và đẹp bậc nhất Đông Nam Á." },
+                        { title: "Núi Mắt Thần (Núi Thủng)", desc: "Thảo nguyên xanh mướt với ngọn núi có lỗ tròn xuyên qua độc đáo." },
+                        { title: "Động Ngườm Ngao", desc: "Hệ thống thạch nhũ kỳ ảo hàng trăm triệu năm tuổi." }
+                    ],
+                    noinoitieng: [
+                        { title: "Khu di tích Pác Bó", desc: "Suối Lê-nin, núi Các Mác, hang Cốc Bó lịch sử." },
+                        { title: "Hồ Thang Hen", desc: "Hồ nước ngọt trên núi đẹp thơ mộng." },
+                        { title: "Đèo Khau Cốc Chà", desc: "Cung đường 14 tầng uốn lượn nổi tiếng." }
+                    ]
+                }
+            },
+            {
+                id: "lai-chau", name: "Lai Châu", region: "bac", isCity: false, emoji: "☁️",
+                mergedFrom: "Giữ nguyên",
+                note: "Miền mây trắng Tây Bắc với những đỉnh núi cao bậc nhất Việt Nam",
+                img: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Chân thành, bền bỉ, gắn bó với thiên nhiên núi rừng.",
+                        ngonNgu: "Nơi giao thoa của hơn 20 dân tộc anh em (Thái, H'Mông, Dao, Hà Nhì...).",
+                        kinhTeGiaoDuc: "Phát triển thủy điện, chè, dược liệu (sâm Lai Châu) và du lịch mạo hiểm."
+                    },
+                    truyenthong: {
+                        leHoi: "Lễ hội Gầu Tào, lễ hội Xòe chiêng, tết Độc lập người Mông.",
+                        langNghe: "Dệt thổ cẩm, đan lát mây tre, làm khèn Mông.",
+                        amThuc: "Thịt trâu gác bếp, xôi tím, lợn cắp nách, cá bống vùi tro."
+                    },
+                    nguongoc: {
+                        lichSu: "Vùng đất biên cương phía Tây Bắc giàu truyền thống giữ nước.",
+                        mocThoiGian: "1909: Thành lập tỉnh Lai Châu • 2004: Tách thành Lai Châu mới và Điện Biên.",
+                        sapNhap2025: "Giữ nguyên địa giới hành chính tỉnh Lai Châu."
+                    },
+                    dacdiem: {
+                        diaLy: "Nơi tập trung nhiều đỉnh núi cao trên 3.000m như Pu Ta Leng, Bạch Mộc Lương Tử.",
+                        khiHau: "Khí hậu vùng núi cao trong lành, biên độ nhiệt ngày đêm lớn.",
+                        bieuTuong: "Đèo Ô Quy Hồ và đỉnh Pu Ta Leng."
+                    },
+                    danhlam: [
+                        { title: "Đèo Ô Quy Hồ", desc: "Cổng trời săn mây hùng vĩ nối Lai Châu và Sa Pa." },
+                        { title: "Cao nguyên Sìn Hồ", desc: "Được mệnh danh là 'Sa Pa thứ hai' với biển mây bồng bềnh." },
+                        { title: "Thác Tác Tình", desc: "Ngọn thác trắng xóa gắn liền với câu chuyện tình cảm động." }
+                    ],
+                    noinoitieng: [
+                        { title: "Cầu kính Rồng Mây", desc: "Trải nghiệm đi trên kính ở độ cao hơn 2.000m." },
+                        { title: "Bản Sin Suối Hồ", desc: "Bản du lịch cộng đồng sạch đẹp đạt chuẩn ASEAN." },
+                        { title: "Cánh đồng Mường Than", desc: "Một trong 4 vựa lúa lớn nhất vùng Tây Bắc." }
+                    ]
+                }
+            },
+            {
+                id: "lao-cai", name: "Lào Cai", region: "bac", isCity: false, emoji: "🚠",
+                mergedFrom: "Lào Cai + Yên Bái",
+                note: "Nóc nhà Đông Dương Fansipan, Sa Pa & ruộng bậc thang Mù Cang Chải",
+                img: "https://images.unsplash.com/photo-1575986767340-5d17ae767ab0?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Mến khách, giàu bản sắc dân tộc vùng cao Tây Bắc.",
+                        ngonNgu: "Đa dạng văn hóa H'Mông, Dao đỏ, Tày, Thái, Giáy.",
+                        kinhTeGiaoDuc: "Trung tâm du lịch núi hàng đầu Việt Nam và kinh tế cửa khẩu quốc tế."
+                    },
+                    truyenthong: {
+                        leHoi: "Chợ tình Sa Pa, lễ hội xuống đồng, mùa nước đổ - mùa lúa chín Mù Cang Chải.",
+                        langNghe: "Dệt thổ cẩm, chạm bạc, chế tác nhạc cụ dân tộc.",
+                        amThuc: "Thắng cố Sa Pa, cá hồi vân, lợn bản, xôi ngũ sắc Tú Lệ."
+                    },
+                    nguongoc: {
+                        lichSu: "Vùng đất ngã ba sông Hồng và sông Nậm Thi giàu giá trị địa chiến lược.",
+                        mocThoiGian: "1907: Thành lập tỉnh Lào Cai • 1991: Tái lập tỉnh • 2025: Hợp nhất với Yên Bái.",
+                        sapNhap2025: "Hợp nhất Lào Cai và Yên Bái tạo nên hành lang du lịch - kinh tế Tây Bắc đỉnh cao."
+                    },
+                    dacdiem: {
+                        diaLy: "Dãy Hoàng Liên Sơn hùng vĩ cùng những thung lũng ruộng bậc thang kỳ vĩ.",
+                        khiHau: "Khí hậu ôn đới ở Sa Pa, đôi khi có tuyết rơi vào mùa đông.",
+                        bieuTuong: "Đỉnh Fansipan (3.143m) và ruộng bậc thang Mù Cang Chải."
+                    },
+                    danhlam: [
+                        { title: "Đỉnh Fansipan", desc: "'Nóc nhà Đông Dương' với hệ thống cáp treo xuyên mây ấn tượng." },
+                        { title: "Ruộng bậc thang Mù Cang Chải", desc: "Danh thắng quốc gia đặc biệt rực rỡ mỗi mùa lúa chín." },
+                        { title: "Hồ Thác Bà & Đỉnh Tà Xùa/Tà Chì Nhù", desc: "Thiên đường săn mây và mặt nước mênh mông." }
+                    ],
+                    noinoitieng: [
+                        { title: "Bản Cát Cát (Sa Pa)", desc: "Ngôi làng cổ đẹp nhất Tây Bắc dưới chân Hoàng Liên Sơn." },
+                        { title: "Y Tý (Bát Xát)", desc: "Thiên đường mây với những ngôi nhà trình tường độc đáo." },
+                        { title: "Nhà thờ đá Sa Pa", desc: "Biểu tượng kiến trúc trung tâm thị xã sương mù." }
+                    ]
+                }
+            },
+            {
+                id: "thai-nguyen", name: "Thái Nguyên", region: "bac", isCity: false, emoji: "🍵",
+                mergedFrom: "Thái Nguyên + Bắc Kạn",
+                note: "Thủ phủ đệ nhất danh trà & hồ sinh thái Ba Bể xanh thẳm",
+                img: "https://images.unsplash.com/photo-1589786742305-f24d19eedbe5?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Hiếu học, cần cù, nổi tiếng với nghệ thuật thưởng trà truyền thống.",
+                        ngonNgu: "Nơi giao thoa giữa văn hóa trung du và văn hóa người Tày, Nùng Việt Bắc.",
+                        kinhTeGiaoDuc: "Trung tâm giáo dục đại học lớn thứ 3 miền Bắc và trung tâm công nghiệp điện tử."
+                    },
+                    truyenthong: {
+                        leHoi: "Festival Trà Thái Nguyên, lễ hội Lồng Tồng hồ Ba Bể, hội Đền Đuổm.",
+                        langNghe: "Sao chè truyền thống Tân Cương, làm miến dong Na Rì.",
+                        amThuc: "Chè xanh Tân Cương, bánh chưng Bờ Đậu, nem chua Đại Từ, cá nướng Ba Bể."
+                    },
+                    nguongoc: {
+                        lichSu: "Trung tâm An toàn khu (ATK) Định Hóa - thủ đô gió ngàn thời kháng chiến.",
+                        mocThoiGian: "1831: Thành lập tỉnh Thái Nguyên • 2025: Hợp nhất với tỉnh Bắc Kạn.",
+                        sapNhap2025: "Hợp nhất Thái Nguyên và Bắc Kạn thành vùng trung tâm giáo dục - du lịch sinh thái Việt Bắc."
+                    },
+                    dacdiem: {
+                        diaLy: "Chuyển tiếp giữa đồng bằng sông Hồng và vùng núi cao Việt Bắc.",
+                        khiHau: "Ôn hòa, rất thích hợp để trồng cây chè đặc sản.",
+                        bieuTuong: "Đồi chè Tân Cương và hồ Ba Bể."
+                    },
+                    danhlam: [
+                        { title: "Hồ Ba Bể", desc: "Hồ nước ngọt tự nhiên trên núi lớn nhất Việt Nam." },
+                        { title: "Đồi chè Tân Cương", desc: "Không gian xanh mướt, thơm ngát mùi trà sớm." },
+                        { title: "Hồ Núi Cốc", desc: "Gắn liền với truyền thuyết tình yêu nàng Công - chàng Cốc." }
+                    ],
+                    noinoitieng: [
+                        { title: "ATK Định Hóa", desc: "Quần thể di tích lịch sử quốc gia đặc biệt." },
+                        { title: "Bảo tàng Văn hóa các Dân tộc Việt Nam", desc: "Nơi lưu giữ di sản của 54 dân tộc anh em." },
+                        { title: "Động Hua Mạ & Thác Đầu Đẳng", desc: "Cảnh sắc nguyên sơ khu vực Ba Bể." }
+                    ]
+                }
+            },
+            {
+                id: "dien-bien", name: "Điện Biên", region: "bac", isCity: false, emoji: "🎖️",
+                mergedFrom: "Giữ nguyên",
+                note: "Chiến thắng Điện Biên Phủ 'lừng lẫy năm châu' & mùa hoa ban trắng",
+                img: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Anh hùng, thân thiện, giàu tinh thần đoàn kết dân tộc.",
+                        ngonNgu: "Đậm nét văn hóa người Thái (điệu múa xòe) và đồng bào H'Mông.",
+                        kinhTeGiaoDuc: "Phát triển du lịch lịch sử, nông lâm nghiệp và kinh tế cửa khẩu."
+                    },
+                    truyenthong: {
+                        leHoi: "Lễ hội Hoa Ban, lễ hội đua thuyền đuôi én, kỷ niệm 7/5.",
+                        langNghe: "Dệt thổ cẩm Thái, mây tre đan, chế tác nhạc cụ.",
+                        amThuc: "Gạo Điện Biên dẻo thơm, gà nướng mắc khén, pa pỉnh tộp (cá nướng), xôi nếp nương."
+                    },
+                    nguongoc: {
+                        lichSu: "Ghi dấu chiến thắng lịch sử Điện Biên Phủ ngày 7/5/1954.",
+                        mocThoiGian: "1954: Chiến thắng Điện Biên Phủ • 2004: Thành lập tỉnh Điện Biên mới.",
+                        sapNhap2025: "Giữ nguyên địa giới hành chính tỉnh Điện Biên."
+                    },
+                    dacdiem: {
+                        diaLy: "Có cánh đồng Mường Thanh rộng lớn nhất Tây Bắc, giáp cả Lào và Trung Quốc.",
+                        khiHau: "Nhiệt đới gió mùa núi cao, mùa hoa ban nở rộ vào tháng 3.",
+                        bieuTuong: "Tượng đài chiến thắng Điện Biên Phủ và hoa ban trắng."
+                    },
+                    danhlam: [
+                        { title: "Đèo Pha Đin", desc: "Cung đèo huyền thoại nằm trong tứ đại đỉnh đèo Việt Nam." },
+                        { title: "Hồ Pá Khoang", desc: "Mặt hồ xanh biếc giữa rừng thông và hoa anh đào." },
+                        { title: "Cánh đồng Mường Thanh", desc: "Trải dài bên dòng sông Nậm Rốm thơ mộng." }
+                    ],
+                    noinoitieng: [
+                        { title: "Đồi A1 & Hầm Đờ Cát", desc: "Chứng tích lịch sử hào hùng năm 1954." },
+                        { title: "Bảo tàng Chiến thắng Điện Biên Phủ", desc: "Nổi tiếng với bức tranh Panorama khổng lồ." },
+                        { title: "A Pa Chải", desc: "Ngã ba biên giới Việt - Lào - Trung (1 con gà gáy cả 3 nước nghe)." }
+                    ]
+                }
+            },
+            {
+                id: "lang-son", name: "Lạng Sơn", region: "bac", isCity: false, emoji: "🌸",
+                mergedFrom: "Giữ nguyên",
+                note: "Xứ Lạng hoa đào, đỉnh Mẫu Sơn & cửa khẩu sầm uất",
+                img: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Mến khách, phóng khoáng, nổi tiếng với làn điệu hát Sli, hát Lượn.",
+                        ngonNgu: "Đa dạng văn hóa Tày, Nùng, Kinh, Dao.",
+                        kinhTeGiaoDuc: "Cửa ngõ thương mại bộ đường sắt trọng yếu giáp biên giới phía Bắc."
+                    },
+                    truyenthong: {
+                        leHoi: "Hội đền Kỳ Cùng - Tả Phủ, lễ hội Ná Nhèm, chợ tình đầu xuân.",
+                        langNghe: "Trồng hoa hồi, làm rượu Mẫu Sơn.",
+                        amThuc: "Vịt quay Lạng Sơn, phở chua, khâu nhục, bánh cuốn trứng."
+                    },
+                    nguongoc: {
+                        lichSu: "Phên dậu phía Bắc của Tổ quốc, gắn liền với ải Chi Lăng lịch sử.",
+                        mocThoiGian: "1427: Chiến thắng Chi Lăng • 1831: Thành lập tỉnh Lạng Sơn.",
+                        sapNhap2025: "Giữ nguyên địa giới hành chính tỉnh Lạng Sơn."
+                    },
+                    dacdiem: {
+                        diaLy: "Địa hình đồi núi và thung lũng xen kẽ, nổi bật với đỉnh Mẫu Sơn.",
+                        khiHau: "Mùa đông rất lạnh, đỉnh Mẫu Sơn thường xuất hiện băng tuyết.",
+                        bieuTuong: "Hoa đào xứ Lạng và nàng Tô Thị."
+                    },
+                    danhlam: [
+                        { title: "Đỉnh Mẫu Sơn", desc: "Khu nghỉ dưỡng cổ trên núi cao, thiên đường săn băng tuyết." },
+                        { title: "Động Tam Thanh - Nhị Thanh", desc: "Hang động đá vôi đẹp với nhiều bia ký cổ." },
+                        { title: "Thung lũng Bắc Sơn", desc: "Nổi tiếng với mùa lúa chín vàng rực rỡ nhìn từ đỉnh Nà Lay." }
+                    ],
+                    noinoitieng: [
+                        { title: "Ải Chi Lăng", desc: "Bức tường thành lịch sử chặn giặc phương Bắc." },
+                        { title: "Chợ Đông Kinh", desc: "Khu chợ mua sắm sầm uất bậc nhất xứ Lạng." },
+                        { title: "Thành nhà Mạc", desc: "Di tích kiến trúc quân sự cổ giữa lòng thành phố." }
+                    ]
+                }
+            },
+            {
+                id: "son-la", name: "Sơn La", region: "bac", isCity: false, emoji: "🐄",
+                mergedFrom: "Giữ nguyên",
+                note: "Cao nguyên Mộc Châu xanh mát, đồi chè trái tim & hoa mận trắng",
+                img: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Hiền hòa, mộc mạc, nhiệt tình trong sinh hoạt cộng đồng.",
+                        ngonNgu: "Nổi bật với bản sắc văn hóa dân tộc Thái, Mông, Dao.",
+                        kinhTeGiaoDuc: "Trung tâm cây ăn quả, chăn nuôi bò sữa và thủy điện lớn nhất Tây Bắc."
+                    },
+                    truyenthong: {
+                        leHoi: "Lễ hội hoa mận, lễ hội Hết Chá, tết Độc lập Mộc Châu.",
+                        langNghe: "Chế biến chè, sữa tươi, dệt thổ cẩm Thái.",
+                        amThuc: "Bê chao Mộc Châu, cá suối nướng, dâu tây, sữa tươi nguyên chất."
+                    },
+                    nguongoc: {
+                        lichSu: "Gắn với Nhà tù Sơn La lịch sử và truyền thống cách mạng kiên cường.",
+                        mocThoiGian: "1895: Thành lập tỉnh Sơn La • 2010: Hoàn thành thủy điện Sơn La lớn nhất Đông Nam Á.",
+                        sapNhap2025: "Giữ nguyên địa giới hành chính tỉnh Sơn La."
+                    },
+                    dacdiem: {
+                        diaLy: "Hai cao nguyên rộng lớn Mộc Châu và Nà Sản.",
+                        khiHau: "Cao nguyên Mộc Châu mát mẻ quanh năm như Đà Lạt thu nhỏ.",
+                        bieuTuong: "Đồi chè trái tim và mùa hoa mận trắng."
+                    },
+                    danhlam: [
+                        { title: "Cao nguyên Mộc Châu", desc: "Bạt ngàn đồi chè xanh, đồng cỏ sữa và thung lũng mận trắng." },
+                        { title: "Tà Xùa", desc: "Sống lưng khủng long - thiên đường săn mây nổi tiếng." },
+                        { title: "Thác Dải Yếm", desc: "Dòng thác mềm mại giữa thiên nhiên xanh mát." }
+                    ],
+                    noinoitieng: [
+                        { title: "Cầu kính Bạch Long", desc: "Cầu kính đi bộ dài hàng đầu thế giới." },
+                        { title: "Nhà tù Sơn La", desc: "Di tích lịch sử quốc gia đặc biệt." },
+                        { title: "Rừng thông bản Áng", desc: "Không gian picnic lãng mạn giữa hồ nước và đồi thông." }
+                    ]
+                }
+            },
+            {
+                id: "phu-tho", name: "Phú Thọ", region: "bac", isCity: false, emoji: "👑",
+                mergedFrom: "Phú Thọ + Vĩnh Phúc + Hòa Bình",
+                note: "Đất Tổ cội nguồn dân tộc, Tam Đảo mù sương & lòng hồ Hòa Bình",
+                img: "https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Trọng nguồn cội, đoàn kết, giàu truyền thống yêu nước.",
+                        ngonNgu: "Nơi hội tụ hát Xoan Phú Thọ, văn hóa Mường Hòa Bình và trung du Vĩnh Phúc.",
+                        kinhTeGiaoDuc: "Mạnh về công nghiệp ô tô - xe máy, du lịch văn hóa tâm linh và thủy điện."
+                    },
+                    truyenthong: {
+                        leHoi: "Giỗ Tổ Hùng Vương (10/3 âm lịch), lễ hội Tây Thiên, lễ hội Khai hạ dân tộc Mường.",
+                        langNghe: "Mây tre đan, gốm Hương Canh, dệt thổ cẩm Mai Châu.",
+                        amThuc: "Thịt chua Thanh Sơn, bánh chưng bánh giầy, cá nướng sông Đà, cơm lam."
+                    },
+                    nguongoc: {
+                        lichSu: "Cái nôi của nước Văn Lang do các Vua Hùng dựng nước.",
+                        mocThoiGian: "Thời Hùng Vương: Dựng nước Văn Lang • 2017: Hát Xoan là Di sản UNESCO • 2025: Hợp nhất 3 tỉnh.",
+                        sapNhap2025: "Hợp nhất Phú Thọ, Vĩnh Phúc và Hòa Bình thành vùng trung du - núi non giàu bản sắc."
+                    },
+                    dacdiem: {
+                        diaLy: "Gồm cả núi cao Tam Đảo, thung lũng Mai Châu và ngã ba sông Bạch Hạc.",
+                        khiHau: "Ôn hòa, Tam Đảo mát lạnh quanh năm.",
+                        bieuTuong: "Đền Hùng, thị trấn Tam Đảo và thung lũng Mai Châu."
+                    },
+                    danhlam: [
+                        { title: "Khu du lịch Tam Đảo", desc: "Thị trấn trên mây mát mẻ cách Hà Nội chưa đầy 2 giờ đi xe." },
+                        { title: "Thung lũng Mai Châu", desc: "Bản Lác yên bình giữa ruộng lúa xanh rì." },
+                        { title: "Đồi chè Long Cốc", desc: "Hàng trăm quả đồi chè úp bát như những ốc đảo xanh." }
+                    ],
+                    noinoitieng: [
+                        { title: "Khu di tích lịch sử Đền Hùng", desc: "Nơi hành hương thiêng liêng về nguồn cội dân tộc." },
+                        { title: "Thủy điện Hòa Bình", desc: "Công trình thế kỷ trên sông Đà." },
+                        { title: "Hồ Đại Lải", desc: "Khu nghỉ dưỡng sinh thái hiện đại." }
+                    ]
+                }
+            },
+
+            // ================= MIỀN TRUNG (11) =================
+            {
+                id: "thanh-hoa", name: "Thanh Hóa", region: "trung", isCity: false, emoji: "🌊",
+                mergedFrom: "Giữ nguyên",
+                note: "Xứ Thanh địa linh nhân kiệt, biển Sầm Sơn & di sản Thành nhà Hồ",
+                img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Kiên cường, chịu thương chịu khó, nổi tiếng hiếu học.",
+                        ngonNgu: "Giọng xứ Thanh mạnh mẽ, đặc trưng của vùng Bắc Trung Bộ.",
+                        kinhTeGiaoDuc: "Kinh tế đa ngành với khu kinh tế Nghi Sơn, du lịch biển và nông nghiệp."
+                    },
+                    truyenthong: {
+                        leHoi: "Lễ hội Lam Kinh, lễ hội biển Sầm Sơn, lễ hội đền Bà Triệu.",
+                        langNghe: "Đúc đồng Trà Đông, chiếu cói Nga Sơn, làm nem chua.",
+                        amThuc: "Nem chua Thanh Hóa, chả tôm, bánh cuốn nóng, hải sản Sầm Sơn."
+                    },
+                    nguongoc: {
+                        lichSu: "Quê hương của nhiều anh hùng dân tộc như Bà Triệu, Lê Lợi.",
+                        mocThoiGian: "1397: Xây dựng Thành nhà Hồ • 2011: Thành nhà Hồ được UNESCO công nhận Di sản Thế giới.",
+                        sapNhap2025: "Giữ nguyên địa giới hành chính tỉnh Thanh Hóa."
+                    },
+                    dacdiem: {
+                        diaLy: "Tựa như một 'Việt Nam thu nhỏ' với đủ núi, trung du, đồng bằng và biển đảo.",
+                        khiHau: "Nhiệt đới gió mùa, có nắng ấm kéo dài thuận lợi du lịch biển.",
+                        bieuTuong: "Hòn Trống Mái Sầm Sơn và Thành nhà Hồ."
+                    },
+                    danhlam: [
+                        { title: "Bãi biển Sầm Sơn", desc: "Khu du lịch biển nổi tiếng bậc nhất Bắc Trung Bộ." },
+                        { title: "Khu bảo tồn Pù Luông", desc: "Ruộng bậc thang xanh mát và những bản làng yên bình." },
+                        { title: "Suối cá thần Cẩm Lương", desc: "Hàng ngàn con cá bơi lội kỳ lạ trong dòng suối trong vắt." }
+                    ],
+                    noinoitieng: [
+                        { title: "Thành nhà Hồ", desc: "Kinh đô bằng đá độc nhất vô nhị ở Đông Nam Á." },
+                        { title: "Khu di tích lịch sử Lam Kinh", desc: "Nơi khởi nghĩa Lam Sơn của vua Lê Lợi." },
+                        { title: "Bãi biển Hải Tiến", desc: "Điểm nghỉ dưỡng biển mới nổi hoang sơ." }
+                    ]
+                }
+            },
+            {
+                id: "nghe-an", name: "Nghệ An", region: "trung", isCity: false, emoji: "🪷",
+                mergedFrom: "Giữ nguyên",
+                note: "Quê hương Chủ tịch Hồ Chí Minh, biển Cửa Lò & dân ca ví giặm",
+                img: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Cần cù, hiếu học, kiên trung, trọng nghĩa tình.",
+                        ngonNgu: "Giọng Nghệ đặc trưng, giàu sức biểu cảm; nổi tiếng với dân ca ví, giặm.",
+                        kinhTeGiaoDuc: "Phát triển mạnh công nghiệp, nông nghiệp công nghệ cao và du lịch."
+                    },
+                    truyenthong: {
+                        leHoi: "Lễ hội Làng Sen, lễ hội đền Cuông, lễ hội sông nước Cửa Lò.",
+                        langNghe: "Làm tương Nam Đàn, dệt thổ cẩm vùng cao, làm nước mắm.",
+                        amThuc: "Cháo lươn / súp lươn xứ Nghệ, nhút Thanh Chương, bánh mướt Diễn Châu."
+                    },
+                    nguongoc: {
+                        lichSu: "Vùng đất sinh ra nhiều danh nhân lịch sử và là quê hương của Bác Hồ.",
+                        mocThoiGian: "1890: Bác Hồ sinh ra tại Làng Sen • 2014: Dân ca Ví, Giặm là Di sản UNESCO.",
+                        sapNhap2025: "Giữ nguyên địa giới hành chính tỉnh Nghệ An (diện tích lớn nhất nước)."
+                    },
+                    dacdiem: {
+                        diaLy: "Diện tích rộng lớn, trải dài từ biển Đông lên dãy Trường Sơn giáp Lào.",
+                        khiHau: "Mùa hè có gió Phơn Tây Nam (gió Lào) khô nóng.",
+                        bieuTuong: "Hoa sen Làng Sen và đảo chè Thanh Chương."
+                    },
+                    danhlam: [
+                        { title: "Đảo chè Thanh Chương", desc: "Những ốc đảo chè xanh mướt giữa lòng hồ nước trong." },
+                        { title: "Biển Cửa Lò", desc: "Bãi biển dài cát trắng mịn thu hút đông đảo du khách." },
+                        { title: "Vườn quốc gia Pù Mát", desc: "Khu dự trữ sinh quyển miền Tây Nghệ An với thác Kèm hùng vĩ." }
+                    ],
+                    noinoitieng: [
+                        { title: "Khu di tích Kim Liên (Làng Sen)", desc: "Quê nội và quê ngoại Chủ tịch Hồ Chí Minh." },
+                        { title: "Khu di tích Truông Bồn", desc: "Địa chỉ đỏ lịch sử của lực lượng thanh niên xung phong." },
+                        { title: "Đồi hoa hướng dương Nghĩa Đàn", desc: "Điểm check-in rực rỡ sắc vàng mỗi dịp cuối năm." }
+                    ]
+                }
+            },
+            {
+                id: "ha-tinh", name: "Hà Tĩnh", region: "trung", isCity: false, emoji: "📚",
+                mergedFrom: "Giữ nguyên",
+                note: "Vùng đất núi Hồng sông La hiếu học & quê hương đại thi hào Nguyễn Du",
+                img: "https://images.unsplash.com/photo-1506953823976-52e1fdc0149a?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Chân chất, kiên cường vượt khó, nổi tiếng với tinh thần hiếu học.",
+                        ngonNgu: "Đậm chất xứ Nghệ, giàu truyền thống thơ ca (Truyện Kiều).",
+                        kinhTeGiaoDuc: "Phát triển kinh tế biển Vũng Áng, năng lượng và du lịch tâm linh."
+                    },
+                    truyenthong: {
+                        leHoi: "Lễ hội chùa Hương Tích, lễ hội Hải Thượng Lãn Ông.",
+                        langNghe: "Làm kẹo cu đơ, mộc Thái Yên, nước mắm Nhượng Bạn.",
+                        amThuc: "Kẹo cu đơ, ram bánh mướt, hến xào Đức Thọ, bưởi Phúc Trạch."
+                    },
+                    nguongoc: {
+                        lichSu: "Quê hương của đại thi hào Nguyễn Du, Hải Thượng Lãn Ông, Phan Đình Phùng.",
+                        mocThoiGian: "1831: Thành lập tỉnh Hà Tĩnh • 1991: Tái lập tỉnh Hà Tĩnh.",
+                        sapNhap2025: "Giữ nguyên địa giới hành chính tỉnh Hà Tĩnh."
+                    },
+                    dacdiem: {
+                        diaLy: "Núi Hồng Lĩnh soi bóng xuống dòng sông La thơ mộng.",
+                        khiHau: "Nhiệt đới gió mùa, chịu ảnh hưởng rõ rệt của gió Lào và mưa bão cuối năm.",
+                        bieuTuong: "Núi Hồng sông La và kẹo cu đơ."
+                    },
+                    danhlam: [
+                        { title: "Bãi biển Thiên Cầm", desc: "Bãi biển hình cánh cung trong xanh, yên bình." },
+                        { title: "Chùa Hương Tích", desc: "'Hoan Châu đệ nhất danh lam' nằm trên đỉnh núi Hồng Lĩnh." },
+                        { title: "Hồ Kẻ Gỗ", desc: "Đi vào lời ca bất hủ với cảnh quan núi rừng tĩnh lặng." }
+                    ],
+                    noinoitieng: [
+                        { title: "Ngã ba Đồng Lộc", desc: "Khu di tích lịch sử thiêng liêng tưởng niệm 10 nữ anh hùng TNXP." },
+                        { title: "Khu lưu niệm Đại thi hào Nguyễn Du", desc: "Nơi tôn vinh tác giả kiệt tác Truyện Kiều." },
+                        { title: "Biển Xuân Thành", desc: "Khu du lịch biển mới năng động." }
+                    ]
+                }
+            },
+            {
+                id: "quang-tri", name: "Quảng Trị", region: "trung", isCity: false, emoji: "🕊️",
+                mergedFrom: "Quảng Trị + Quảng Bình",
+                note: "Vương quốc hang động Sơn Đoòng - Phong Nha & vùng đất lửa anh hùng",
+                img: "https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Kiên cường, nghĩa tình, giàu ý chí vươn lên.",
+                        ngonNgu: "Chất giọng miền Trung mộc mạc, chân thành.",
+                        kinhTeGiaoDuc: "Du lịch khám phá hang động tầm cỡ thế giới, năng lượng tái tạo (điện gió)."
+                    },
+                    truyenthong: {
+                        leHoi: "Lễ hội 'Thống nhất non sông', lễ hội hang động, lễ hội cầu ngư.",
+                        langNghe: "Làm khoai deo, chổi đót, nón lá.",
+                        amThuc: "Cháo bột cá lóc, bánh lọc, khoai deo, bún hến Mai Xá."
+                    },
+                    nguongoc: {
+                        lichSu: "Vùng đất từng chứng kiến nhiều biến cố lịch sử vĩ đại của dân tộc.",
+                        mocThoiGian: "2003: Phong Nha - Kẻ Bàng là Di sản Thế giới • 2025: Hợp nhất Quảng Trị & Quảng Bình.",
+                        sapNhap2025: "Hợp nhất Quảng Bình và Quảng Trị tạo nên trung tâm du lịch di sản & lịch sử liền mạch."
+                    },
+                    dacdiem: {
+                        diaLy: "Sở hữu hệ thống núi đá vôi hang động kỳ vĩ nhất hành tinh cùng bờ biển dài.",
+                        khiHau: "Khí hậu nhiệt đới gió mùa đặc trưng Bắc Trung Bộ.",
+                        bieuTuong: "Hang Sơn Đoòng và Cầu Hiền Lương."
+                    },
+                    danhlam: [
+                        { title: "Hang Sơn Đoòng & Động Phong Nha", desc: "Hang động tự nhiên lớn nhất thế giới (UNESCO)." },
+                        { title: "Động Thiên Đường", desc: "'Hoàng cung trong lòng đất' với thạch nhũ tuyệt mỹ." },
+                        { title: "Biển Nhật Lệ & Biển Cửa Việt", desc: "Cát trắng mịn màng, nước biển trong xanh." }
+                    ],
+                    noinoitieng: [
+                        { title: "Thành cổ Quảng Trị", desc: "Biểu tượng thiêng liêng của khát vọng hòa bình." },
+                        { title: "Cầu Hiền Lương - Sông Bến Hải", desc: "Chứng tích lịch sử vĩ tuyến 17." },
+                        { title: "Địa đạo Vịnh Mốc", desc: "Kỳ tích 'làng dưới lòng đất' thời kháng chiến." }
+                    ]
+                }
+            },
+            {
+                id: "hue", name: "TP. Huế", region: "trung", isCity: true, emoji: "🏮",
+                mergedFrom: "Giữ nguyên (TP trực thuộc TW)",
+                note: "Cố đô thơ mộng, thành phố di sản & ẩm thực cung đình tinh tế",
+                img: "https://images.unsplash.com/photo-1583417319070-4a69db38a482?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Trầm lắng, dịu dàng, tinh tế và sâu sắc trong lời ăn tiếng nói.",
+                        ngonNgu: "Giọng Huế ngọt ngào, du dương; nổi tiếng với Nhã nhạc cung đình Huế.",
+                        kinhTeGiaoDuc: "Thành phố Festival đặc trưng của Việt Nam, trung tâm y tế và giáo dục miền Trung."
+                    },
+                    truyenthong: {
+                        leHoi: "Festival Huế, lễ hội điện Hòn Chén, lễ hội áo dài.",
+                        langNghe: "Làm nón bài thơ, làm hương Thủy Xuân, tranh làng Sình.",
+                        amThuc: "Bún bò Huế, cơm hến, bánh bèo - nậm - lọc, chè hẻm cung đình."
+                    },
+                    nguongoc: {
+                        lichSu: "Kinh đô của triều đại nhà Nguyễn từ năm 1802 đến 1945.",
+                        mocThoiGian: "1993: Quần thể di tích Cố đô Huế là Di sản Thế giới • 2025: Chính thức trở thành TP trực thuộc TW.",
+                        sapNhap2025: "Giữ nguyên địa giới và nâng tầm vị thế Thành phố trực thuộc Trung ương dựa trên nền tảng di sản."
+                    },
+                    dacdiem: {
+                        diaLy: "Dòng sông Hương êm đềm uốn lượn bên núi Ngự Bình, phía Đông giáp phá Tam Giang.",
+                        khiHau: "Bốn mùa nhẹ nhàng, nổi tiếng với mùa mưa Huế lãng mạn cuối năm.",
+                        bieuTuong: "Chùa Thiên Mụ, Đại Nội Huế và cầu Tràng Tiền."
+                    },
+                    danhlam: [
+                        { title: "Sông Hương & Chùa Thiên Mụ", desc: "Biểu tượng linh thiêng và thơ mộng nhất của đất Cố đô." },
+                        { title: "Phá Tam Giang", desc: "Hệ đầm phá lớn nhất Đông Nam Á, tuyệt đẹp lúc hoàng hôn." },
+                        { title: "Đồi Vọng Cảnh & Lăng Cô", desc: "Nơi giao hòa hoàn hảo giữa sông, núi và biển xanh." }
+                    ],
+                    noinoitieng: [
+                        { title: "Đại Nội Huế (Hoàng Thành)", desc: "Trung tâm quyền lực của 13 đời vua nhà Nguyễn." },
+                        { title: "Hệ thống Lăng tẩm vua Nguyễn", desc: "Lăng Khải Định, lăng Minh Mạng, lăng Tự Đức." },
+                        { title: "Làng hương Thủy Xuân", desc: "Điểm check-in rực rỡ sắc màu bậc nhất xứ Huế." }
+                    ]
+                }
+            },
+            {
+                id: "da-nang", name: "TP. Đà Nẵng", region: "trung", isCity: true, emoji: "🐉",
+                mergedFrom: "TP. Đà Nẵng + Quảng Nam",
+                note: "Thành phố đáng sống với Cầu Rồng, Bà Nà Hills & Phố cổ Hội An",
+                img: "https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Thân thiện, văn minh, hiếu khách; giao thoa nét năng động của Đà Nẵng và chiều sâu xứ Quảng.",
+                        ngonNgu: "Giọng Quảng Nam - Đà Nẵng đặc trưng, mộc mạc, gần gũi.",
+                        kinhTeGiaoDuc: "Đầu tàu du lịch - công nghệ cao - cảng biển và dịch vụ của miền Trung."
+                    },
+                    truyenthong: {
+                        leHoi: "Lễ hội Pháo hoa Quốc tế (DIFF), lễ hội Quán Thế Âm, đêm rằm phố cổ Hội An.",
+                        langNghe: "Đá mỹ nghệ Non Nước, gốm Thanh Hà, mộc Kim Bồng.",
+                        amThuc: "Mì Quảng, bánh tráng cuốn thịt heo, cao lầu Hội An, bún chả cá."
+                    },
+                    nguongoc: {
+                        lichSu: "Hội tụ thương cảng cổ Hội An và cảng biển chiến lược vịnh Đà Nẵng.",
+                        mocThoiGian: "1997: TP Đà Nẵng trực thuộc TW • 1999: Hội An & Mỹ Sơn là Di sản UNESCO • 2025: Hợp nhất với Quảng Nam.",
+                        sapNhap2025: "Hợp nhất TP. Đà Nẵng và tỉnh Quảng Nam tạo thành siêu trung tâm du lịch - kinh tế miền Trung."
+                    },
+                    dacdiem: {
+                        diaLy: "Sở hữu bãi biển Mỹ Khê, bán đảo Sơn Trà, núi Ngũ Hành Sơn và đảo Cù Lao Chàm.",
+                        khiHau: "Nhiệt đới gió mùa, mùa khô nắng đẹp từ tháng 2 đến tháng 8.",
+                        bieuTuong: "Cầu Rồng, Cầu Vàng (Bà Nà Hills) và đèn lồng Hội An."
+                    },
+                    danhlam: [
+                        { title: "Bãi biển Mỹ Khê & Bán đảo Sơn Trà", desc: "Một trong những bãi biển quyến rũ nhất hành tinh." },
+                        { title: "Sun World Bà Nà Hills (Cầu Vàng)", desc: "Thiên đường giải trí trên đỉnh núi Chúa nổi tiếng thế giới." },
+                        { title: "Cù Lao Chàm & Ngũ Hành Sơn", desc: "Khu dự trữ sinh quyển thế giới và danh thắng tâm linh." }
+                    ],
+                    noinoitieng: [
+                        { title: "Cầu Rồng & Sông Hàn", desc: "Phun lửa, phun nước mỗi tối cuối tuần." },
+                        { title: "Phố cổ Hội An", desc: "Di sản văn hóa thế giới lung linh đèn lồng về đêm." },
+                        { title: "Thánh địa Mỹ Sơn", desc: "Quần thể đền tháp Chăm Pa cổ kính giữa thung lũng." }
+                    ]
+                }
+            },
+            {
+                id: "quang-ngai", name: "Quảng Ngãi", region: "trung", isCity: false, emoji: "🌋",
+                mergedFrom: "Quảng Ngãi + Kon Tum",
+                note: "Đảo núi lửa Lý Sơn kỳ thú & cao nguyên thông reo Măng Đen",
+                img: "https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Chân thật, kiên cường, giàu truyền thống yêu nước (đội Hoàng Sa kiêm quản Bắc Hải).",
+                        ngonNgu: "Kết hợp văn hóa biển Nam Trung Bộ và văn hóa cồng chiêng Bắc Tây Nguyên.",
+                        kinhTeGiaoDuc: "Công nghiệp lọc hóa dầu Dung Quất, du lịch biển đảo và nghỉ dưỡng núi."
+                    },
+                    truyenthong: {
+                        leHoi: "Lễ Khao lề thế lính Hoàng Sa, lễ hội cồng chiêng Tây Nguyên.",
+                        langNghe: "Trồng tỏi Lý Sơn, làm mạch nha, dệt thổ cẩm Ba Na.",
+                        amThuc: "Gỏi tỏi Lý Sơn, don Quảng Ngãi, cá bống sông Trà, gỏi lá Măng Đen."
+                    },
+                    nguongoc: {
+                        lichSu: "Gắn liền với văn hóa Sa Huỳnh cổ đại và hải đội Hoàng Sa lịch sử.",
+                        mocThoiGian: "1989: Tái lập tỉnh Quảng Ngãi • 2025: Hợp nhất Quảng Ngãi và Kon Tum.",
+                        sapNhap2025: "Hợp nhất Quảng Ngãi (biển) và Kon Tum (núi cao Tây Nguyên)."
+                    },
+                    dacdiem: {
+                        diaLy: "Kéo dài từ đảo núi lửa Lý Sơn lên tới ngã ba Đông Dương (Bờ Y).",
+                        khiHau: "Biển nắng ấm, vùng núi Măng Đen mát lạnh quanh năm.",
+                        bieuTuong: "Cổng Tò Vò (Lý Sơn) và rừng thông Măng Đen."
+                    },
+                    danhlam: [
+                        { title: "Đảo Lý Sơn", desc: "Vương quốc tỏi với những miệng núi lửa cổ bên bờ biển xanh ngắt." },
+                        { title: "Măng Đen (Kon Tum)", desc: "Thị trấn sương mù, rừng thông và thác Pa Sỹ hoang sơ." },
+                        { title: "Biển Sa Huỳnh", desc: "Nổi tiếng với ruộng muối trắng xóa và vẻ đẹp bình yên." }
+                    ],
+                    noinoitieng: [
+                        { title: "Nhà thờ gỗ Kon Tum", desc: "Kiến trúc gỗ quý hơn 100 năm tuổi độc đáo." },
+                        { title: "Cột mốc ngã ba Đông Dương", desc: "Điểm giao biên giới Việt Nam - Lào - Campuchia." },
+                        { title: "Cổng Tò Vò & Hang Câu", desc: "Góc ngắm hoàng hôn huyền ảo trên đảo Lý Sơn." }
+                    ]
+                }
+            },
+            {
+                id: "gia-lai", name: "Gia Lai", region: "trung", isCity: false, emoji: "☕",
+                mergedFrom: "Gia Lai + Bình Định",
+                note: "Biển Hồ Pleiku thơ mộng, đất võ trời văn & bãi biển Quy Nhơn",
+                img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Mạnh mẽ, hào sảng (đất võ Tây Sơn), chân chất (phố núi Pleiku).",
+                        ngonNgu: "Giao thoa văn hóa cồng chiêng Tây Nguyên và nghệ thuật Hát Bội, Bài Chòi.",
+                        kinhTeGiaoDuc: "Mạnh về du lịch biển Quy Nhơn, cây công nghiệp (cà phê, tiêu) và cảng biển."
+                    },
+                    truyenthong: {
+                        leHoi: "Lễ hội Tây Sơn, lễ hội cồng chiêng, lễ hội hoa dã quỳ Chư Đăng Ya.",
+                        langNghe: "Rượu Bàu Đá, nón ngựa Phú Gia, dệt thổ cẩm Jrai.",
+                        amThuc: "Phở khô Gia Lai (phở 2 tô), bánh hỏi lòng heo, bún chả cá Quy Nhơn."
+                    },
+                    nguongoc: {
+                        lichSu: "Quê hương phong trào Tây Sơn - Hoàng đế Quang Trung (Nguyễn Huệ).",
+                        mocThoiGian: "1771: Khởi nghĩa Tây Sơn • 2025: Hợp nhất Gia Lai và Bình Định.",
+                        sapNhap2025: "Hợp nhất tỉnh Gia Lai và tỉnh Bình Định tạo trục kết nối Tây Nguyên - Duyên hải."
+                    },
+                    dacdiem: {
+                        diaLy: "Vừa có cao nguyên đất đỏ bazan rộng lớn vừa có vịnh biển Quy Nhơn tuyệt đẹp.",
+                        khiHau: "Khí hậu nhiệt đới, mùa khô nắng vàng rực rỡ.",
+                        bieuTuong: "Biển Hồ (Đôi mắt Pleiku) và Eo Gió - Kỳ Co."
+                    },
+                    danhlam: [
+                        { title: "Kỳ Co - Eo Gió (Quy Nhơn)", desc: "Nước biển xanh ngọc bích trong veo tựa thiên đường." },
+                        { title: "Biển Hồ Pleiku (Hồ T'Nưng)", desc: "Miệng núi lửa ngừng hoạt động hóa thành hồ nước xanh thẳm." },
+                        { title: "Núi lửa Chư Đăng Ya", desc: "Rực rỡ sắc vàng hoa dã quỳ mỗi độ tháng 11." }
+                    ],
+                    noinoitieng: [
+                        { title: "Bảo tàng Quang Trung", desc: "Nơi lưu giữ dấu ấn hào hùng của triều đại Tây Sơn." },
+                        { title: "Chùa Minh Thành (Pleiku)", desc: "Ngôi chùa mang kiến trúc Á Đông tinh xảo bậc nhất." },
+                        { title: "Ghềnh Ráng Tiên Sa", desc: "Gắn với mộ thi sĩ Hàn Mặc Tử và bãi tắm Hoàng Hậu." }
+                    ]
+                }
+            },
+            {
+                id: "dak-lak", name: "Đắk Lắk", region: "trung", isCity: false, emoji: "🐘",
+                mergedFrom: "Đắk Lắk + Phú Yên",
+                note: "Thủ phủ cà phê Buôn Ma Thuột & Gành Đá Đĩa 'hoa vàng cỏ xanh'",
+                img: "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Phóng khoáng, chân tình, yêu âm nhạc và tự do.",
+                        ngonNgu: "Đa sắc màu văn hóa Ê-đê, M'nông hòa quyện với chất mộc vùng biển Phú Yên.",
+                        kinhTeGiaoDuc: "Thủ phủ xuất khẩu cà phê hàng đầu Việt Nam kết hợp du lịch biển và năng lượng."
+                    },
+                    truyenthong: {
+                        leHoi: "Lễ hội Cà phê Buôn Ma Thuột, lễ hội đâm trâu, đua voi bản Đôn.",
+                        langNghe: "Rang xay cà phê truyền thống, làm nước mắm, dệt thổ cẩm.",
+                        amThuc: "Cà phê Buôn Ma Thuột, gà nướng bản Đôn, mắt cá ngừ đại dương, bánh hỏi."
+                    },
+                    nguongoc: {
+                        lichSu: "Chiến thắng Buôn Ma Thuột mở màn cuộc Tổng tiến công mùa Xuân 1975.",
+                        mocThoiGian: "10/3/1975: Giải phóng Buôn Ma Thuột • 2025: Hợp nhất Đắk Lắk và Phú Yên.",
+                        sapNhap2025: "Hợp nhất Đắk Lắk và Phú Yên tạo sự kết nối hoàn hảo giữa 'rừng vàng - biển bạc'."
+                    },
+                    dacdiem: {
+                        diaLy: "Từ cao nguyên Đắk Lắk đất đỏ bazan kéo dài xuống bờ biển Phú Yên.",
+                        khiHau: "Chia 2 mùa mưa - khô rõ rệt.",
+                        bieuTuong: "Bảo tàng Thế giới Cà phê và Gành Đá Đĩa."
+                    },
+                    danhlam: [
+                        { title: "Gành Đá Đĩa", desc: "Kỳ quan địa chất với hàng vạn cột đá bazan hình lục giác xếp chồng." },
+                        { title: "Thác Dray Nur & Dray Sáp", desc: "Những ngọn thác hùng vĩ nhất núi rừng Tây Nguyên." },
+                        { title: "Bãi Xép - Mũi Điện", desc: "Nơi đón bình minh sớm nhất trên đất liền Việt Nam." }
+                    ],
+                    noinoitieng: [
+                        { title: "Bảo tàng Thế giới Cà phê", desc: "Kiến trúc lấy cảm hứng từ nhà dài Ê-đê cực ấn tượng." },
+                        { title: "Tháp Nghinh Phong (Tuy Hòa)", desc: "Biểu tượng check-in hiện đại bên bờ biển." },
+                        { title: "Khu du lịch Bản Đôn & Hồ Lắk", desc: "Khám phá văn hóa voi và nhà dài truyền thống." }
+                    ]
+                }
+            },
+            {
+                id: "khanh-hoa", name: "Khánh Hòa", region: "trung", isCity: false, emoji: "🏝️",
+                mergedFrom: "Khánh Hòa + Ninh Thuận",
+                note: "Vịnh biển Nha Trang đẳng cấp quốc tế & xứ sở nắng gió Ninh Thuận",
+                img: "https://images.unsplash.com/photo-1537956965359-7573183d1f57?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Cởi mở, nhiệt tình, hiếu khách theo phong cách thành phố du lịch biển.",
+                        ngonNgu: "Đậm nét văn hóa miền biển Nam Trung Bộ và văn hóa Chăm Pa đặc sắc.",
+                        kinhTeGiaoDuc: "Trung tâm du lịch biển, nuôi trồng thủy sản và năng lượng tái tạo (điện gió, điện mặt trời)."
+                    },
+                    truyenthong: {
+                        leHoi: "Festival Biển Nha Trang, lễ hội Tháp Bà Ponagar, lễ hội Katê người Chăm.",
+                        langNghe: "Khai thác yến sào, gốm Bàu Trúc, dệt thổ cẩm Mỹ Nghiệp.",
+                        amThuc: "Bún chả cá Nha Trang, nem nướng Ninh Hòa, bánh căn, nho tươi Ninh Thuận."
+                    },
+                    nguongoc: {
+                        lichSu: "Vùng đất giàu di sản Chăm Pa cổ đại và thương cảng Cam Ranh nổi tiếng.",
+                        mocThoiGian: "1989: Tái lập tỉnh Khánh Hòa • 2025: Hợp nhất Khánh Hòa và Ninh Thuận.",
+                        sapNhap2025: "Hợp nhất Khánh Hòa và Ninh Thuận hình thành chuỗi vịnh biển đẹp nhất Việt Nam."
+                    },
+                    dacdiem: {
+                        diaLy: "Hơn 300 ngày nắng mỗi năm, có nhiều vịnh kín gió tuyệt đẹp (Nha Trang, Cam Ranh, Vĩnh Hy).",
+                        khiHau: "Khô ráo, nắng ấm quanh năm, lý tưởng cho du lịch biển.",
+                        bieuTuong: "Tháp Trầm Hương, đảo Hòn Tre và vịnh Vĩnh Hy."
+                    },
+                    danhlam: [
+                        { title: "Vịnh Nha Trang & Vịnh Vĩnh Hy", desc: "Top những vịnh biển đẹp nhất thế giới với làn nước xanh ngọc." },
+                        { title: "Đảo Bình Ba & Bình Hưng", desc: "Thiên đường tôm hùm và bãi biển trong vắt." },
+                        { title: "Hang Rái & Đồi cát Nam Cương", desc: "Cảnh quan thiên nhiên siêu thực như trên sao Hỏa." }
+                    ],
+                    noinoitieng: [
+                        { title: "VinWonders Nha Trang (Hòn Tre)", desc: "Quần thể vui chơi giải trí đẳng cấp trên đảo." },
+                        { title: "Tháp Bà Ponagar & Tháp Po Klong Garai", desc: "Di tích kiến trúc Chăm Pa tuyệt mỹ." },
+                        { title: "Viện Hải dương học Nha Trang", desc: "Nơi trưng bày hàng vạn mẫu vật sinh vật biển." }
+                    ]
+                }
+            },
+            {
+                id: "lam-dong", name: "Lâm Đồng", region: "trung", isCity: false, emoji: "🌲",
+                mergedFrom: "Lâm Đồng + Đắk Nông + Bình Thuận",
+                note: "Đà Lạt ngàn hoa, thác Dray Sáp & đồi cát bay Mũi Né",
+                img: "https://images.unsplash.com/photo-1589786742305-f24d19eedbe5?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Hiền hòa, lãng mạn, thanh lịch giữa phố núi ngàn thông.",
+                        ngonNgu: "Đa dạng văn hóa K'Ho, M'Nông, Chăm và cộng đồng cư dân khắp ba miền hội tụ.",
+                        kinhTeGiaoDuc: "Nông nghiệp công nghệ cao (hoa, rau củ, dâu tây), du lịch nghỉ dưỡng núi & biển."
+                    },
+                    truyenthong: {
+                        leHoi: "Festival Hoa Đà Lạt, lễ hội Dinh Thầy Thím, lễ hội Katê.",
+                        langNghe: "Trồng hoa Đà Lạt, làm nước mắm Phan Thiết, dệt thổ cẩm.",
+                        amThuc: "Lẩu gà lá é, bánh tráng nướng, bánh căn, hải sản Phan Thiết, thanh long."
+                    },
+                    nguongoc: {
+                        lichSu: "Cao nguyên Lang Biang được bác sĩ Alexandre Yersin khám phá năm 1893.",
+                        mocThoiGian: "1893: Khám phá Đà Lạt • 2025: Hợp nhất 3 tỉnh Lâm Đồng, Đắk Nông và Bình Thuận.",
+                        sapNhap2025: "Siêu tỉnh du lịch kết hợp cao nguyên mát lạnh, công viên địa chất và biển Mũi Né."
+                    },
+                    dacdiem: {
+                        diaLy: "Sở hữu cả độ cao 1.500m (Đà Lạt), hồ Tà Đùng lẫn bãi biển Mũi Né.",
+                        khiHau: "Đà Lạt mát lạnh quanh năm; vùng biển nắng ấm rực rỡ.",
+                        bieuTuong: "Hồ Xuân Hương, quảng trường Lâm Viên và đồi cát Mũi Né."
+                    },
+                    danhlam: [
+                        { title: "Hồ Xuân Hương & Đỉnh Lang Biang", desc: "Trái tim và nóc nhà lãng mạn của thành phố ngàn hoa." },
+                        { title: "Đồi cát bay Mũi Né", desc: "Sa mạc cát thu nhỏ bên bờ biển xanh tuyệt đẹp." },
+                        { title: "Hồ Tà Đùng", desc: "Được ví như 'Vịnh Hạ Long của Tây Nguyên'." }
+                    ],
+                    noinoitieng: [
+                        { title: "Quảng trường Lâm Viên", desc: "Nổi bật với nụ hoa Atiso và hoa Dã Quỳ khổng lồ." },
+                        { title: "Ga Đà Lạt", desc: "Nhà ga cổ kính nhất Đông Dương." },
+                        { title: "Suối Tiên & Làng chài Mũi Né", desc: "Điểm ngắm bình minh tuyệt đẹp bên biển." }
+                    ]
+                }
+            },
+
+            // ================= MIỀN NAM (8) =================
+            {
+                id: "tp-hcm", name: "TP. Hồ Chí Minh", region: "nam", isCity: true, emoji: "🏙️",
+                mergedFrom: "TP.HCM + Bình Dương + Bà Rịa - Vũng Tàu",
+                note: "Siêu đô thị năng động bậc nhất Việt Nam, trung tâm kinh tế & biển Vũng Tàu",
+                img: "https://images.unsplash.com/photo-1583417319070-4a69db38a482?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Năng động, hào sảng, bao dung và sáng tạo bậc nhất cả nước.",
+                        ngonNgu: "Giọng Nam Bộ thân thiện, dễ nghe; văn hóa đa quốc gia, cởi mở.",
+                        kinhTeGiaoDuc: "Đầu tàu kinh tế - tài chính - công nghiệp - cảng biển quốc tế của cả nước."
+                    },
+                    truyenthong: {
+                        leHoi: "Đường hoa Nguyễn Huệ, lễ hội Nghinh Ông, lễ hội Sông Nước.",
+                        langNghe: "Gốm sứ Lái Thiêu, làm bánh tráng, đúc đồng.",
+                        amThuc: "Cơm tấm Sài Gòn, bánh mì, hủ tiếu, bánh khọt Vũng Tàu, ốc đêm."
+                    },
+                    nguongoc: {
+                        lichSu: "Hơn 300 năm hình thành và phát triển từ vùng đất Sài Gòn - Gia Định.",
+                        mocThoiGian: "1698: Hình thành Sài Gòn • 1976: Đổi tên TP.HCM • 2025: Hợp nhất với Bình Dương & Bà Rịa - Vũng Tàu.",
+                        sapNhap2025: "Hình thành siêu đô thị đa cực bậc nhất Đông Nam Á, gắn kết chặt chẽ đô thị, công nghiệp và cảng biển."
+                    },
+                    dacdiem: {
+                        diaLy: "Nằm ở trung tâm Đông Nam Bộ, sở hữu cả sông Sài Gòn lẫn bờ biển Vũng Tàu - Côn Đảo.",
+                        khiHau: "Nhiệt đới gió mùa, 2 mùa mưa - khô rõ rệt, nắng ấm quanh năm.",
+                        bieuTuong: "Landmark 81, chợ Bến Thành và tượng Chúa Kitô Vua (Vũng Tàu)."
+                    },
+                    danhlam: [
+                        { title: "Bãi biển Vũng Tàu & Côn Đảo", desc: "Thiên đường nghỉ dưỡng biển ngay sát siêu đô thị." },
+                        { title: "Sông Sài Gòn & Phố đi bộ Nguyễn Huệ", desc: "Trung tâm phồn hoa, rực rỡ ánh đèn về đêm." },
+                        { title: "Rừng ngập mặn Cần Giờ", desc: "Lá phổi xanh của thành phố (UNESCO)." }
+                    ],
+                    noinoitieng: [
+                        { title: "Landmark 81 & Bến Bạch Đằng", desc: "Tòa nhà cao nhất Việt Nam và biểu tượng hiện đại." },
+                        { title: "Dinh Độc Lập & Nhà thờ Đức Bà", desc: "Những công trình lịch sử - kiến trúc kinh điển." },
+                        { title: "Chợ Bến Thành & Địa đạo Củ Chi", desc: "Điểm tham quan không thể bỏ lỡ của du khách quốc tế." }
+                    ]
+                }
+            },
+            {
+                id: "dong-nai", name: "Đồng Nai", region: "nam", isCity: false, emoji: "🌳",
+                mergedFrom: "Đồng Nai + Bình Phước",
+                note: "Cửa ngõ công nghiệp miền Nam, sân bay Long Thành & rừng Cát Tiên",
+                img: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Chân chất, phóng khoáng, năng động trong lao động sản xuất.",
+                        ngonNgu: "Đậm chất miền Đông Nam Bộ kết hợp văn hóa đồng bào S'Tiêng, Châu Ro.",
+                        kinhTeGiaoDuc: "Mạnh về công nghiệp chế biến, trồng cao su, điều và trung tâm hàng không tương lai (sân bay Long Thành)."
+                    },
+                    truyenthong: {
+                        leHoi: "Lễ hội chùa Ông, lễ hội Sayangva (mừng lúa mới), lễ hội trái cây.",
+                        langNghe: "Gốm Biên Hòa, chế biến hạt điều, điêu khắc gỗ.",
+                        amThuc: "Gỏi bưởi Tân Triều, hạt điều rang muối, lẩu lá khổ qua rừng, gà nướng."
+                    },
+                    nguongoc: {
+                        lichSu: "Vùng đất gắn với quá trình mở cõi phương Nam của Lễ Thành Hầu Nguyễn Hữu Cảnh.",
+                        mocThoiGian: "1698: Lập dinh Trấn Biên • 2025: Hợp nhất Đồng Nai và Bình Phước.",
+                        sapNhap2025: "Hợp nhất Đồng Nai và Bình Phước tạo không gian công nghiệp - sinh thái rộng lớn bậc nhất miền Đông."
+                    },
+                    dacdiem: {
+                        diaLy: "Gồm sông Đồng Nai, hồ Trị An, núi Chứa Chan và những cánh rừng cao su bạt ngàn.",
+                        khiHau: "Khí hậu ôn hòa, ít chịu ảnh hưởng của bão.",
+                        bieuTuong: "Cảng hàng không quốc tế Long Thành và rừng Nam Cát Tiên."
+                    },
+                    danhlam: [
+                        { title: "Vườn quốc gia Cát Tiên", desc: "Khu dự trữ sinh quyển thế giới với hệ động thực vật quý hiếm." },
+                        { title: "Hồ Trị An", desc: "Điểm cắm trại săn bình minh và chèo SUP cực 'chill'." },
+                        { title: "Núi Bà Rá & Thác Đứng", desc: "Cảnh sắc thiên nhiên hoang sơ, xanh mát." }
+                    ],
+                    noinoitieng: [
+                        { title: "Khu du lịch Bửu Long", desc: "Được ví như 'Vịnh Hạ Long thu nhỏ' của miền Đông." },
+                        { title: "Văn miếu Trấn Biên", desc: "Văn miếu đầu tiên được xây dựng ở vùng đất Nam Bộ." },
+                        { title: "Vườn quốc gia Bù Gia Mập", desc: "Điểm trekking thú vị cho người yêu thiên nhiên." }
+                    ]
+                }
+            },
+            {
+                id: "tay-ninh", name: "Tây Ninh", region: "nam", isCity: false, emoji: "⛰️",
+                mergedFrom: "Tây Ninh + Long An",
+                note: "Nóc nhà Nam Bộ núi Bà Đen & cửa ngõ nối TP.HCM với miền Tây",
+                img: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Hiền hòa, mến khách, đời sống tín ngưỡng - tâm linh phong phú.",
+                        ngonNgu: "Giọng Nam Bộ mộc mạc, gần gũi.",
+                        kinhTeGiaoDuc: "Trung tâm du lịch tâm linh, kinh tế cửa khẩu Mộc Bài và công nghiệp vệ tinh."
+                    },
+                    truyenthong: {
+                        leHoi: "Hội xuân núi Bà Đen, Đại lễ Hội yến Diêu Trì Cung (Cao Đài).",
+                        langNghe: "Làm muối tôm, bánh tráng phơi sương Trảng Bàng, dệt chiếu.",
+                        amThuc: "Bánh tráng phơi sương, muối tôm Tây Ninh, bò tơ, lẩu mắm Long An."
+                    },
+                    nguongoc: {
+                        lichSu: "Vùng đất giàu truyền thống cách mạng với căn cứ Trung ương Cục miền Nam.",
+                        mocThoiGian: "1836: Thành lập phủ Tây Ninh • 2025: Hợp nhất Tây Ninh và Long An.",
+                        sapNhap2025: "Hợp nhất Tây Ninh và Long An tạo thành hành lang kinh tế - du lịch chiến lược phía Tây."
+                    },
+                    dacdiem: {
+                        diaLy: "Nổi bật với ngọn núi Bà Đen cao 986m giữa đồng bằng bằng phẳng.",
+                        khiHau: "Nhiệt đới gió mùa, nhiều nắng quanh năm.",
+                        bieuTuong: "Núi Bà Đen (tượng Phật Bà Tây Bổ Đà Sơn) và Tòa Thánh Tây Ninh."
+                    },
+                    danhlam: [
+                        { title: "Núi Bà Đen", desc: "Nóc nhà Nam Bộ với hệ thống cáp treo hiện đại và biển mây đẹp mê hồn." },
+                        { title: "Hồ Dầu Tiếng", desc: "Hồ nước nhân tạo lớn nhất Việt Nam với bãi cỏ cắm trại rộng lớn." },
+                        { title: "Làng nổi Tân Lập", desc: "Rừng tràm xanh mát với con đường xuyên rừng lãng mạn." }
+                    ],
+                    noinoitieng: [
+                        { title: "Tòa Thánh Cao Đài", desc: "Công trình kiến trúc tôn giáo độc đáo bậc nhất." },
+                        { title: "Căn cứ Trung ương Cục miền Nam", desc: "Di tích lịch sử quốc gia đặc biệt." },
+                        { title: "Nhà cổ Trăm Cột", desc: "Di sản kiến trúc gỗ tinh xảo hơn trăm năm tuổi." }
+                    ]
+                }
+            },
+            {
+                id: "dong-thap", name: "Đồng Tháp", region: "nam", isCity: false, emoji: "🪷",
+                mergedFrom: "Đồng Tháp + Tiền Giang",
+                note: "Xứ sở sen hồng Tháp Mười & cù lao trái cây miệt vườn sông Tiền",
+                img: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Chân chất, thuần hậu, hiếu khách ('Thuần khiết như hồn sen').",
+                        ngonNgu: "Giọng miền Tây ngọt ngào, đậm chất văn hóa miệt vườn sông nước.",
+                        kinhTeGiaoDuc: "Mạnh về lúa gạo, hoa kiểng, trái cây (xoài, sầu riêng) và du lịch sinh thái."
+                    },
+                    truyenthong: {
+                        leHoi: "Lễ hội Sen Đồng Tháp, lễ hội hoa xuân Sa Đéc, lễ hội đền Gò Tháp.",
+                        langNghe: "Làng hoa kiểng Sa Đéc, dệt chiếu Định Yên, làm nem Lai Vung.",
+                        amThuc: "Hủ tiếu Mỹ Tho, hủ tiếu Sa Đéc, nem Lai Vung, cá lóc nướng lá sen."
+                    },
+                    nguongoc: {
+                        lichSu: "Gắn với di chỉ văn hóa Óc Eo và di tích cụ Phó bảng Nguyễn Sinh Sắc.",
+                        mocThoiGian: "1976: Thành lập tỉnh Đồng Tháp • 2025: Hợp nhất Đồng Tháp và Tiền Giang.",
+                        sapNhap2025: "Hợp nhất Đồng Tháp và Tiền Giang thành thủ phủ trái cây - hoa kiểng - lúa gạo sông Tiền."
+                    },
+                    dacdiem: {
+                        diaLy: "Nằm dọc theo dòng sông Tiền thơ mộng với nhiều cù lao màu mỡ.",
+                        khiHau: "Ôn hòa, mùa nước nổi (tháng 9-11) mang đến hệ sinh thái phong phú.",
+                        bieuTuong: "Hoa sen hồng và làng hoa Sa Đéc."
+                    },
+                    danhlam: [
+                        { title: "Làng hoa Sa Đéc", desc: "Thủ phủ hoa kiểng lớn nhất miền Tây với hàng ngàn loài hoa rực rỡ." },
+                        { title: "Vườn quốc gia Tràm Chim", desc: "Nơi bảo tồn loài sếu đầu đỏ quý hiếm." },
+                        { title: "Cù lao Thới Sơn", desc: "Trải nghiệm chèo xuồng ba lá, nghe đờn ca tài tử và ăn trái cây tại vườn." }
+                    ],
+                    noinoitieng: [
+                        { title: "Nhà cổ Huỳnh Thủy Lê", desc: "Bối cảnh của tiểu thuyết nổi tiếng 'Người tình' (L'Amant)." },
+                        { title: "Khu di tích Gò Tháp", desc: "Di tích lịch sử và khảo cổ học quan trọng." },
+                        { title: "Chùa Vĩnh Tràng", desc: "Ngôi chùa cổ đẹp bậc nhất miền Tây với kiến trúc giao thoa Đông - Tây." }
+                    ]
+                }
+            },
+            {
+                id: "an-giang", name: "An Giang", region: "nam", isCity: false, emoji: "🏝️",
+                mergedFrom: "An Giang + Kiên Giang",
+                note: "Đảo ngọc Phú Quốc đẳng cấp thế giới & vùng Bảy Núi huyền bí",
+                img: "https://images.unsplash.com/photo-1540202404-a2f29016b523?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Chân thành, hiếu khách, giàu truyền thống tôn giáo và đoàn kết dân tộc.",
+                        ngonNgu: "Đa dạng văn hóa Kinh, Khmer, Chăm, Hoa vùng biên giới và hải đảo.",
+                        kinhTeGiaoDuc: "Trung tâm du lịch biển đảo số 1 Việt Nam (Phú Quốc), thủy sản và lúa gạo."
+                    },
+                    truyenthong: {
+                        leHoi: "Lễ hội Vía Bà Chúa Xứ núi Sam, lễ hội Ok Om Bok, đua bò Bảy Núi.",
+                        langNghe: "Sản xuất nước mắm Phú Quốc, dệt thổ cẩm Chăm, làm đường thốt nốt.",
+                        amThuc: "Bún quậy Phú Quốc, bún cá Long Xuyên, lẩu mắm, bánh bò thốt nốt."
+                    },
+                    nguongoc: {
+                        lichSu: "Nơi lưu giữ dấu ấn nền văn hóa Óc Eo rực rỡ cổ đại.",
+                        mocThoiGian: "2021: Thành lập TP. Phú Quốc • 2025: Hợp nhất An Giang và Kiên Giang.",
+                        sapNhap2025: "Hợp nhất An Giang và Kiên Giang tạo thành tỉnh vừa có Bảy Núi vừa có Đảo ngọc Phú Quốc."
+                    },
+                    dacdiem: {
+                        diaLy: "Kéo dài từ vùng đồng bằng núi Sam xuống quần đảo Phú Quốc, Nam Du, Hà Tiên.",
+                        khiHau: "Ấm áp quanh năm, mùa khô (tháng 11-4) biển Phú Quốc trong vắt.",
+                        bieuTuong: "Đảo ngọc Phú Quốc, hàng thốt nốt và rừng tràm Trà Sư."
+                    },
+                    danhlam: [
+                        { title: "Đảo ngọc Phú Quốc", desc: "Thiên đường nghỉ dưỡng với Bãi Sao, Bãi Khem và cáp treo Hòn Thơm." },
+                        { title: "Rừng tràm Trà Sư", desc: "Bức tranh xanh mướt phủ đầy bèo tấm vào mùa nước nổi." },
+                        { title: "Quần đảo Nam Du & Hà Tiên", desc: "Vẻ đẹp hoang sơ, yên bình trên vịnh Thái Lan." }
+                    ],
+                    noinoitieng: [
+                        { title: "Miếu Bà Chúa Xứ núi Sam", desc: "Trung tâm hành hương tâm linh lớn bậc nhất Nam Bộ." },
+                        { title: "Thị trấn Hoàng Hôn (Sunset Town)", desc: "Điểm ngắm hoàng hôn và cầu Hôn lãng mạn tại Phú Quốc." },
+                        { title: "Cánh đồng Tà Pạ", desc: "Tuyệt tác ruộng lúa xen giữa những hàng thốt nốt cao vút." }
+                    ]
+                }
+            },
+            {
+                id: "vinh-long", name: "Vĩnh Long", region: "nam", isCity: false, emoji: "🥥",
+                mergedFrom: "Vĩnh Long + Bến Tre + Trà Vinh",
+                note: "Xứ dừa xanh ngát, cù lao trái cây bốn mùa & văn hóa chùa Khmer",
+                img: "https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Hiền lành, chất phác, hào sảng theo đúng chất người miền Tây sông nước.",
+                        ngonNgu: "Đậm nét văn hóa Kinh - Khmer với hơn trăm ngôi chùa Khmer cổ kính.",
+                        kinhTeGiaoDuc: "Thủ phủ dừa và trái cây (chôm chôm, sầu riêng, bưởi da xanh) của Việt Nam."
+                    },
+                    truyenthong: {
+                        leHoi: "Lễ hội Ok Om Bok (đua ghe ngo), lễ hội trái cây Chợ Lách, lễ hội Dừa.",
+                        langNghe: "Sản xuất kẹo dừa Bến Tre, gạch gốm Mang Thít, bánh tráng Mỹ Lồng.",
+                        amThuc: "Kẹo dừa, đuông dừa, bánh xèo củ hủ dừa, bún nước lèo Trà Vinh."
+                    },
+                    nguongoc: {
+                        lichSu: "Vùng đất địa linh, quê hương của nhiều nhà lãnh đạo và danh nhân.",
+                        mocThoiGian: "1992: Tái lập tỉnh Vĩnh Long • 2025: Hợp nhất Vĩnh Long, Bến Tre và Trà Vinh.",
+                        sapNhap2025: "Hợp nhất 3 tỉnh nằm giữa sông Tiền và sông Hậu thành thủ phủ miệt vườn - xứ dừa."
+                    },
+                    dacdiem: {
+                        diaLy: "Mạng lưới sông rạch chằng chịt, đất phù sa màu mỡ nhất đồng bằng.",
+                        khiHau: "Nhiệt đới gió mùa dịu mát nhờ bóng dừa và sông nước.",
+                        bieuTuong: "Rặng dừa xanh, cầu Mỹ Thuận và lò gạch gốm Mang Thít."
+                    },
+                    danhlam: [
+                        { title: "Cù lao An Bình & Cồn Phụng", desc: "Thưởng thức trái cây tươi ngay tại vườn và đi xuồng dưới tán dừa." },
+                        { title: "Ao Bà Om", desc: "Mặt hồ phẳng lặng bao quanh bởi hàng cây cổ thụ rễ trồi độc đáo." },
+                        { title: "Biển Ba Động", desc: "Bãi biển bình yên với rặng phi lao xanh mát." }
+                    ],
+                    noinoitieng: [
+                        { title: "Vương quốc gạch gốm Mang Thít", desc: "Hàng trăm lò gạch cổ rêu phong tuyệt đẹp bên dòng sông." },
+                        { title: "Chùa Âng & Chùa Hang", desc: "Kiến trúc chùa Khmer rực rỡ và tinh xảo." },
+                        { title: "Khu du lịch Lan Vương", desc: "Điểm trải nghiệm trò chơi dân gian miền Tây nổi tiếng." }
+                    ]
+                }
+            },
+            {
+                id: "can-tho", name: "TP. Cần Thơ", region: "nam", isCity: true, emoji: "🛶",
+                mergedFrom: "TP. Cần Thơ + Sóc Trăng + Hậu Giang",
+                note: "Tây Đô rạng rỡ, chợ nổi Cái Răng & thủ phủ miền Tây sông nước",
+                img: "https://images.unsplash.com/photo-1555921015-5532091f6026?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "'Cần Thơ gạo trắng nước trong' — người dân hiền hòa, phóng khoáng, mến khách.",
+                        ngonNgu: "Giọng Nam Bộ chuẩn dịu nhẹ, trung tâm nghệ thuật Đờn ca tài tử.",
+                        kinhTeGiaoDuc: "Trung tâm kinh tế, giáo dục đại học, y tế và logistics lớn nhất ĐBSCL."
+                    },
+                    truyenthong: {
+                        leHoi: "Lễ hội Bánh dân gian Nam Bộ, lễ hội Ok Om Bok (đua ghe ngo Sóc Trăng).",
+                        langNghe: "Làm hủ tiếu truyền thống, bánh pía Sóc Trăng, bánh tráng Thuận Hưng.",
+                        amThuc: "Lẩu vịt nấu chao, bánh xèo Cần Thơ, bánh pía, bún nước lèo Sóc Trăng."
+                    },
+                    nguongoc: {
+                        lichSu: "Được mệnh danh là 'Tây Đô' (Thủ đô miền Tây) từ đầu thế kỷ XX.",
+                        mocThoiGian: "2004: Thành phố trực thuộc Trung ương • 2025: Hợp nhất cùng Sóc Trăng & Hậu Giang.",
+                        sapNhap2025: "Mở rộng quy mô siêu đô thị trung tâm vùng Đồng bằng sông Cửu Long, có cả cửa biển Trần Đề."
+                    },
+                    dacdiem: {
+                        diaLy: "Nằm bên bờ sông Hậu mênh mông, kết nối toàn vùng miền Tây.",
+                        khiHau: "Ôn hòa, mát mẻ, hầu như không có bão.",
+                        bieuTuong: "Chợ nổi Cái Răng, bến Ninh Kiều và cầu Cần Thơ."
+                    },
+                    danhlam: [
+                        { title: "Chợ nổi Cái Răng", desc: "Nét văn hóa giao thương trên sông độc đáo nhất Việt Nam." },
+                        { title: "Bến Ninh Kiều & Cầu đi bộ", desc: "Biểu tượng thơ mộng và nhộn nhịp bên bờ sông Hậu." },
+                        { title: "Cồn Sơn & Rừng tràm Lung Ngọc Hoàng", desc: "Du lịch cộng đồng 'cá lóc bay' và lá phổi xanh miền Tây." }
+                    ],
+                    noinoitieng: [
+                        { title: "Nhà cổ Bình Thủy", desc: "Ngôi nhà cổ 5 gian hơn 150 năm tuổi tuyệt đẹp." },
+                        { title: "Chùa Dơi & Chùa Chén Kiểu", desc: "Công trình kiến trúc Khmer độc đáo bậc nhất." },
+                        { title: "Thiền viện Trúc Lâm Phương Nam", desc: "Ngôi thiền viện lớn nhất Đồng bằng sông Cửu Long." }
+                    ]
+                }
+            },
+            {
+                id: "ca-mau", name: "Cà Mau", region: "nam", isCity: false, emoji: "🧭",
+                mergedFrom: "Cà Mau + Bạc Liêu",
+                note: "Cột mốc tọa độ cực Nam Tổ quốc, rừng U Minh & quê hương Dạ cổ hoài lang",
+                img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80",
+                details: {
+                    vanhoa: {
+                        conNguoi: "Hào sảng, bộc trực, giàu nghĩa khí đúng chất 'bác Ba Phi'.",
+                        ngonNgu: "Nơi khai sinh bản 'Dạ cổ hoài lang' của cố nhạc sĩ Cao Văn Lầu.",
+                        kinhTeGiaoDuc: "Trung tâm xuất khẩu tôm, cua hàng đầu Việt Nam, điện khí và điện gió ven biển."
+                    },
+                    truyenthong: {
+                        leHoi: "Lễ hội Nghinh Ông, festival Đờn ca tài tử, lễ hội cầu ngư.",
+                        langNghe: "Làm tôm khô, muối Bạc Liêu, ăn ong rừng U Minh.",
+                        amThuc: "Cua Cà Mau, lẩu mắm U Minh, ba khía Rạch Gốc, bánh tằm Ngan Dừa."
+                    },
+                    nguongoc: {
+                        lichSu: "Vùng đất tận cùng phía Nam của Tổ quốc Việt Nam.",
+                        mocThoiGian: "1997: Tái lập tỉnh Cà Mau • 2025: Hợp nhất Cà Mau và Bạc Liêu.",
+                        sapNhap2025: "Hợp nhất Cà Mau và Bạc Liêu thành trung tâm thủy sản, năng lượng sạch và văn hóa cực Nam."
+                    },
+                    dacdiem: {
+                        diaLy: "Ba mặt giáp biển, sở hữu hệ sinh thái rừng ngập mặn và rừng tràm độc đáo.",
+                        khiHau: "Nhiệt đới gió mùa cận xích đạo, nắng ấm quanh năm.",
+                        bieuTuong: "Con tàu Mũi Cà Mau, cột mốc GPS 0001 và cánh đồng điện gió."
+                    },
+                    danhlam: [
+                        { title: "Mũi Cà Mau (Đất Mũi)", desc: "Nơi duy nhất trên đất liền thấy mặt trời mọc ở biển Đông và lặn ở biển Tây." },
+                        { title: "Vườn quốc gia U Minh Hạ", desc: "Hệ sinh thái rừng tràm trên đất than bùn độc đáo." },
+                        { title: "Cánh đồng điện gió Bạc Liêu", desc: "Những tuabin gió khổng lồ vươn mình giữa biển xanh." }
+                    ],
+                    noinoitieng: [
+                        { title: "Nhà Công tử Bạc Liêu", desc: "Di tích kiến trúc Pháp cổ gắn với giai thoại nổi tiếng." },
+                        { title: "Khu lưu niệm Nhạc sĩ Cao Văn Lầu", desc: "Nơi tôn vinh nghệ thuật Đờn ca tài tử Nam Bộ." },
+                        { title: "Đảo Hòn Khoai", desc: "Hòn đảo xanh biếc, hoang sơ vùng biển cực Nam." }
+                    ]
+                }
+            }
+        ];
+
+        const regionStyles = {
+            bac: { badge: "bg-teal-100 text-teal-800 border-teal-200", tag: "bg-teal-600 text-white", label: "Miền Bắc" },
+            trung: { badge: "bg-orange-100 text-orange-800 border-orange-200", tag: "bg-orange-500 text-white", label: "Miền Trung" },
+            nam: { badge: "bg-green-100 text-green-800 border-green-200", tag: "bg-green-600 text-white", label: "Miền Nam" }
+        };
+
+        let currentFilter = 'all';
+        let currentSearch = '';
+        let currentModalProvince = null;
+        let currentTab = 'vanhoa';
+
+        // 1. Render các thẻ pill trong 3 khung miền lớn
+        function renderRegionBadges() {
+            ['bac', 'trung', 'nam'].forEach(region => {
+                const container = document.getElementById(`badges-${region}`);
+                const items = provincesData.filter(p => p.region === region);
+                const style = regionStyles[region];
+                container.innerHTML = items.map(item => `
+                    <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${style.badge}">
+                        ${item.isCity ? '★ ' : ''}${item.name.replace('TP. ', '')}
+                    </span>
+                `).join('');
+            });
+        }
+
+        // 2. Render lưới 34 tỉnh thành có ảnh minh họa
+        function renderProvincesGrid() {
+            const grid = document.getElementById('provinces-grid');
+            const emptyState = document.getElementById('empty-state');
+            const resultCount = document.getElementById('result-count');
+            const kw = currentSearch.trim().toLowerCase();
+
+            const filtered = provincesData.filter(item => {
+                const matchRegion = currentFilter === 'all' || item.region === currentFilter;
+                const matchSearch = 
+                    item.name.toLowerCase().includes(kw) ||
+                    item.mergedFrom.toLowerCase().includes(kw) ||
+                    item.note.toLowerCase().includes(kw);
+                return matchRegion && matchSearch;
+            });
+
+            resultCount.textContent = `Đang hiển thị ${filtered.length} / 34 tỉnh, thành phố`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = filtered.map(item => {
+                const style = regionStyles[item.region];
+                const isMerged = !item.mergedFrom.startsWith("Giữ nguyên");
+
+                return `
+                    <article onclick="openProvinceModal('${item.id}')" class="province-card bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-sm cursor-pointer flex flex-col justify-between group">
+                        <div>
+                            <!-- Khung ảnh thực tế có fallback SVG -->
+                            <div class="relative h-44 bg-slate-200 overflow-hidden">
+                                <img src="${item.img}" alt="${item.name}" loading="lazy" class="card-img w-full h-full object-cover" onerror="this.onerror=null; this.src=createFallbackSvg('${item.name}', '${item.region}', '${item.emoji}');">
+                                <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent"></div>
+                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-bold shadow ${style.tag}">
+                                    ${style.label}
+                                </span>
+                                ${item.isCity ? `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-400 text-slate-900 shadow">★ TP TW</span>` : ''}
+                                <div class="absolute bottom-3 left-4 right-4 text-white flex items-center justify-between">
+                                    <h3 class="text-xl font-extrabold drop-shadow">${item.emoji} ${item.name}</h3>
+                                </div>
+                            </div>
+
+                            <div class="p-5 pb-3">
+                                <p class="text-sm text-slate-600 font-medium line-clamp-2 mb-3">
+                                    ${item.note}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="px-5 pb-5">
+                            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                                <span class="truncate font-semibold ${isMerged ? 'text-indigo-600' : 'text-emerald-600'}">
+                                    ${isMerged ? '🔄 ' : '✅ '}${item.mergedFrom}
+                                </span>
+                                <span class="shrink-0 font-bold text-slate-900 group-hover:text-teal-600 transition">Chi tiết →</span>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // 3. Mở Modal chi tiết 6 mục
+        function openProvinceModal(id) {
+            const p = provincesData.find(x => x.id === id);
+            if (!p) return;
+            currentModalProvince = p;
+            currentTab = 'vanhoa';
+
+            const style = regionStyles[p.region];
+            const heroImg = document.getElementById('modal-hero-img');
+            heroImg.src = p.img;
+            heroImg.onerror = () => handleImgError(heroImg, p);
+
+            document.getElementById('modal-title').textContent = `${p.emoji} ${p.name}`;
+            document.getElementById('modal-subtitle').textContent = p.note;
+
+            const rBadge = document.getElementById('modal-region-badge');
+            rBadge.textContent = style.label;
+            rBadge.className = `px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider shadow ${style.tag}`;
+
+            const cBadge = document.getElementById('modal-city-badge');
+            cBadge.classList.toggle('hidden', !p.isCity);
+
+            document.getElementById('modal-merge-badge').textContent = p.mergedFrom.startsWith('Giữ nguyên') ? `✅ ${p.mergedFrom}` : `🔄 Hợp nhất: ${p.mergedFrom}`;
+
+            renderModalTabContent();
+            updateActiveTabUI();
+
+            const modal = document.getElementById('province-modal');
+            const panel = document.getElementById('modal-panel');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+
+            requestAnimationFrame(() => {
+                panel.classList.remove('scale-95', 'opacity-0');
+                panel.classList.add('scale-100', 'opacity-100');
+            });
+        }
+
+        // 4. Đóng Modal
+        function closeModal() {
+            const modal = document.getElementById('province-modal');
+            const panel = document.getElementById('modal-panel');
+            panel.classList.remove('scale-100', 'opacity-100');
+            panel.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                document.body.classList.remove('overflow-hidden');
+            }, 220);
+        }
+
+        // 5. Render nội dung bên trong từng Tab (chia nhỏ thành các sub-cards rõ ràng)
+        function renderModalTabContent() {
+            if (!currentModalProvince) return;
+            const d = currentModalProvince.details;
+            const body = document.getElementById('modal-body');
+
+            if (currentTab === 'vanhoa') {
+                body.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                            <div class="text-2xl mb-2">👥</div>
+                            <h4 class="font-extrabold text-slate-900 text-lg mb-2">Con người & Đời sống</h4>
+                            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">${d.vanhoa.conNguoi}</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                            <div class="text-2xl mb-2">🗣️</div>
+                            <h4 class="font-extrabold text-slate-900 text-lg mb-2">Ngôn ngữ & Bản sắc</h4>
+                            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">${d.vanhoa.ngonNgu}</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                            <div class="text-2xl mb-2">🎓</div>
+                            <h4 class="font-extrabold text-slate-900 text-lg mb-2">Giáo dục & Kinh tế</h4>
+                            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">${d.vanhoa.kinhTeGiaoDuc}</p>
+                        </div>
+                    </div>`;
+            } else if (currentTab === 'truyenthong') {
+                body.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-white p-5 rounded-2xl border border-orange-100 shadow-sm">
+                            <div class="text-2xl mb-2">🎪</div>
+                            <h4 class="font-extrabold text-slate-900 text-lg mb-2">Lễ hội tiêu biểu</h4>
+                            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">${d.truyenthong.leHoi}</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-orange-100 shadow-sm">
+                            <div class="text-2xl mb-2">🏺</div>
+                            <h4 class="font-extrabold text-slate-900 text-lg mb-2">Làng nghề truyền thống</h4>
+                            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">${d.truyenthong.langNghe}</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-orange-100 shadow-sm">
+                            <div class="text-2xl mb-2">🍜</div>
+                            <h4 class="font-extrabold text-slate-900 text-lg mb-2">Ẩm thực đặc trưng</h4>
+                            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">${d.truyenthong.amThuc}</p>
+                        </div>
+                    </div>`;
+            } else if (currentTab === 'nguongoc') {
+                body.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="bg-white p-5 rounded-2xl border border-indigo-100 shadow-sm flex gap-4 items-start">
+                            <div class="text-2xl shrink-0 bg-indigo-50 w-12 h-12 rounded-xl flex items-center justify-center">🏰</div>
+                            <div>
+                                <h4 class="font-extrabold text-slate-900 text-lg mb-1">Lịch sử hình thành</h4>
+                                <p class="text-slate-600 text-sm sm:text-base leading-relaxed">${d.nguongoc.lichSu}</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-indigo-100 shadow-sm flex gap-4 items-start">
+                            <div class="text-2xl shrink-0 bg-amber-50 w-12 h-12 rounded-xl flex items-center justify-center">⏳</div>
+                            <div>
+                                <h4 class="font-extrabold text-slate-900 text-lg mb-1">Các mốc thời gian quan trọng</h4>
+                                <p class="text-slate-600 text-sm sm:text-base leading-relaxed">${d.nguongoc.mocThoiGian}</p>
+                            </div>
+                        </div>
+                        <div class="bg-gradient-to-r from-indigo-50 to-teal-50 p-5 rounded-2xl border border-indigo-200 shadow-sm flex gap-4 items-start">
+                            <div class="text-2xl shrink-0 bg-white w-12 h-12 rounded-xl flex items-center justify-center shadow-sm">🔄</div>
+                            <div>
+                                <h4 class="font-extrabold text-indigo-900 text-lg mb-1">Sắp xếp hành chính năm 2025</h4>
+                                <p class="text-indigo-800 text-sm sm:text-base leading-relaxed font-medium">${d.nguongoc.sapNhap2025}</p>
+                            </div>
+                        </div>
+                    </div>`;
+            } else if (currentTab === 'dacdiem') {
+                body.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-white p-5 rounded-2xl border border-teal-100 shadow-sm">
+                            <div class="text-2xl mb-2">🗺️</div>
+                            <h4 class="font-extrabold text-slate-900 text-lg mb-2">Vị trí & Địa lý</h4>
+                            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">${d.dacdiem.diaLy}</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-teal-100 shadow-sm">
+                            <div class="text-2xl mb-2">🌦️</div>
+                            <h4 class="font-extrabold text-slate-900 text-lg mb-2">Khí hậu đặc trưng</h4>
+                            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">${d.dacdiem.khiHau}</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-teal-100 shadow-sm">
+                            <div class="text-2xl mb-2">🌟</div>
+                            <h4 class="font-extrabold text-slate-900 text-lg mb-2">Biểu tượng & Nét riêng</h4>
+                            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">${d.dacdiem.bieuTuong}</p>
+                        </div>
+                    </div>`;
+            } else if (currentTab === 'danhlam') {
+                body.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        ${d.danhlam.map((spot, idx) => `
+                            <div class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm flex flex-col">
+                                <div class="h-32 bg-slate-200 relative overflow-hidden">
+                                    <img src="${currentModalProvince.img}" alt="${spot.title}" class="w-full h-full object-cover" style="object-position: center ${idx * 35}%;" onerror="this.onerror=null; this.src=createFallbackSvg('${spot.title}', '${currentModalProvince.region}', '🏞️');">
+                                    <span class="absolute top-2 left-2 bg-slate-900/75 text-white text-xs font-bold px-2.5 py-1 rounded-full">Top ${idx + 1}</span>
+                                </div>
+                                <div class="p-4 flex-grow">
+                                    <h4 class="font-extrabold text-slate-900 text-base mb-1.5">🏞️ ${spot.title}</h4>
+                                    <p class="text-slate-600 text-sm leading-relaxed">${spot.desc}</p>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>`;
+            } else if (currentTab === 'noinoitieng') {
+                body.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        ${d.noinoitieng.map((place, idx) => `
+                            <div class="bg-white p-5 rounded-2xl border border-rose-100 shadow-sm flex flex-col justify-between">
+                                <div>
+                                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold mb-3">
+                                        <span>📍</span> Địa điểm #${idx + 1}
+                                    </div>
+                                    <h4 class="font-extrabold text-slate-900 text-lg mb-2">${place.title}</h4>
+                                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">${place.desc}</p>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>`;
+            }
+        }
+
+        function updateActiveTabUI() {
+            document.querySelectorAll('#modal-tabs .tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-tab') === currentTab);
+            });
+        }
+
+        // Lọc & cuộn xuống danh sách
+        function setActiveFilterButton(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                const f = btn.getAttribute('data-filter');
+                if (f === filter) {
+                    btn.className = 'filter-btn px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base bg-slate-900 text-white shadow-md transition';
+                } else if (f === 'bac') {
+                    btn.className = 'filter-btn px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base bg-teal-50 text-teal-800 hover:bg-teal-100 border border-teal-200 transition';
+                } else if (f === 'trung') {
+                    btn.className = 'filter-btn px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base bg-orange-50 text-orange-800 hover:bg-orange-100 border border-orange-200 transition';
+                } else if (f === 'nam') {
+                    btn.className = 'filter-btn px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base bg-green-50 text-green-800 hover:bg-green-100 border border-green-200 transition';
+                } else {
+                    btn.className = 'filter-btn px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base bg-slate-100 text-slate-800 hover:bg-slate-200 border border-slate-200 transition';
+                }
+            });
+            renderProvincesGrid();
+        }
+
+        function jumpToFilter(region) {
+            setActiveFilterButton(region);
+            document.getElementById('danh-sach-34').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Khởi tạo sự kiện
+        document.addEventListener('DOMContentLoaded', () => {
+            renderRegionBadges();
+            renderProvincesGrid();
+
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                currentSearch = e.target.value;
+                renderProvincesGrid();
+            });
+
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => setActiveFilterButton(btn.getAttribute('data-filter')));
+            });
+
+            document.querySelectorAll('#modal-tabs .tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentTab = btn.getAttribute('data-tab');
+                    updateActiveTabUI();
+                    renderModalTabContent();
+                });
+            });
+
+            // Đóng Modal bằng phím Esc
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeModal();
+            });
+        });
+    </script>
+</body>
+</html>
