@@ -1723,6 +1723,54 @@
                 const heroImg = document.getElementById('modal-hero-img');
                 heroImg.src = currentModalProvince.img;
             }
+            loadPlacePhotos();
+        }
+
+        async function loadPlacePhotos() {
+            const placeQueue = [];
+            const seen = new Set();
+            provincesData.forEach(province => {
+                province.details.danhlam.forEach(place => {
+                    if (!seen.has(place.title)) {
+                        seen.add(place.title);
+                        placeQueue.push({ province, place });
+                    }
+                });
+                province.details.noinoitieng.forEach(place => {
+                    if (!seen.has(place.title)) {
+                        seen.add(place.title);
+                        placeQueue.push({ province, place });
+                    }
+                });
+            });
+
+            const photoCache = new Map();
+            const workers = Array.from({ length: 8 }, async () => {
+                while (placeQueue.length) {
+                    const { province, place } = placeQueue.shift();
+                    try {
+                        if (photoCache.has(place.title)) {
+                            place.img = photoCache.get(place.title);
+                            continue;
+                        }
+                        const response = await fetch(`https://vi.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(place.title)}`);
+                        if (!response.ok) continue;
+                        const page = await response.json();
+                        const photo = page.originalimage?.source || page.thumbnail?.source;
+                        if (photo) {
+                            place.img = photo;
+                            place.photoSource = page.content_urls?.desktop?.page;
+                            photoCache.set(place.title, photo);
+                        }
+                    } catch (_) {
+                        // Mỗi thẻ vẫn dùng nền riêng theo tên địa danh.
+                    }
+                }
+            });
+            await Promise.all(workers);
+            if (currentModalProvince && (currentTab === 'danhlam' || currentTab === 'noinoitieng')) {
+                renderModalTabContent();
+            }
         }
 
         const regionStyles = {
@@ -1872,6 +1920,18 @@
             if (!currentModalProvince) return;
             const d = currentModalProvince.details;
             const body = document.getElementById('modal-body');
+            const provinceSummary = `
+                <div class="mb-5 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm">
+                    <div class="flex flex-col gap-3">
+                        <h3 class="text-xl font-extrabold text-slate-900">${currentModalProvince.name}</h3>
+                        <p class="text-sm sm:text-base leading-relaxed text-slate-600">${currentModalProvince.note}</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm">
+                            <div class="rounded-xl bg-slate-50 px-3 py-2"><span class="font-bold text-slate-500">Khu vực:</span> <span class="font-bold text-slate-800">${regionStyles[currentModalProvince.region].label}</span></div>
+                            <div class="rounded-xl bg-slate-50 px-3 py-2"><span class="font-bold text-slate-500">Đơn vị:</span> <span class="font-bold text-slate-800">${currentModalProvince.isCity ? 'Thành phố trực thuộc TW' : 'Tỉnh sau sắp xếp 2025'}</span></div>
+                            <div class="rounded-xl bg-slate-50 px-3 py-2"><span class="font-bold text-slate-500">Hành chính:</span> <span class="font-bold text-slate-800">${currentModalProvince.mergedFrom}</span></div>
+                        </div>
+                    </div>
+                </div>`;
 
             if (currentTab === 'vanhoa') {
                 body.innerHTML = `
@@ -1961,12 +2021,13 @@
                         ${d.danhlam.map((spot, idx) => `
                             <div class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm flex flex-col">
                                 <div class="h-32 bg-slate-200 relative overflow-hidden">
-                                    <img src="${currentModalProvince.img}" alt="${spot.title}" class="w-full h-full object-cover" style="object-position: center ${idx * 35}%;" onerror="this.onerror=null; this.src=createFallbackSvg('${spot.title}', '${currentModalProvince.region}');">
+                                    <img src="${spot.img || createFallbackSvg(spot.title, currentModalProvince.region)}" alt="Ảnh ${spot.title}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src=createFallbackSvg('${spot.title.replace(/'/g, "\\'")}', '${currentModalProvince.region}');">
                                     <span class="absolute top-2 left-2 bg-slate-900/75 text-white text-xs font-bold px-2.5 py-1 rounded-full">Top ${idx + 1}</span>
                                 </div>
                                 <div class="p-4 flex-grow">
-                                    <h4 class="font-extrabold text-slate-900 text-base mb-1.5">🏞️ ${spot.title}</h4>
+                                    <h4 class="font-extrabold text-slate-900 text-base mb-1.5">${spot.title}</h4>
                                     <p class="text-slate-600 text-sm leading-relaxed">${spot.desc}</p>
+                                    ${spot.photoSource ? `<a href="${spot.photoSource}" target="_blank" rel="noopener" class="inline-block mt-3 text-xs font-bold text-teal-700 hover:text-teal-900">Nguồn ảnh: Wikipedia →</a>` : ''}
                                 </div>
                             </div>
                         `).join('')}
@@ -1975,18 +2036,23 @@
                 body.innerHTML = `
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         ${d.noinoitieng.map((place, idx) => `
-                            <div class="bg-white p-5 rounded-2xl border border-rose-100 shadow-sm flex flex-col justify-between">
-                                <div>
+                            <div class="bg-white rounded-2xl border border-rose-100 shadow-sm flex flex-col overflow-hidden">
+                                <div class="h-32 bg-slate-200">
+                                    <img src="${place.img || createFallbackSvg(place.title, currentModalProvince.region)}" alt="Ảnh ${place.title}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src=createFallbackSvg('${place.title.replace(/'/g, "\\'")}', '${currentModalProvince.region}');">
+                                </div>
+                                <div class="p-5 flex-grow">
                                     <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold mb-3">
                                         <span>📍</span> Địa điểm #${idx + 1}
                                     </div>
                                     <h4 class="font-extrabold text-slate-900 text-lg mb-2">${place.title}</h4>
                                     <p class="text-slate-600 text-sm sm:text-base leading-relaxed">${place.desc}</p>
+                                    ${place.photoSource ? `<a href="${place.photoSource}" target="_blank" rel="noopener" class="inline-block mt-3 text-xs font-bold text-rose-700 hover:text-rose-900">Nguồn ảnh: Wikipedia →</a>` : ''}
                                 </div>
                             </div>
                         `).join('')}
                     </div>`;
             }
+            body.innerHTML = provinceSummary + body.innerHTML;
         }
 
         function updateActiveTabUI() {
