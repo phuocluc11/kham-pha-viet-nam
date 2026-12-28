@@ -357,6 +357,7 @@
                 nam: ['#16a34a', '#eab308']
             };
             const [c1, c2] = colors[region] || ['#334155', '#0f172a'];
+            const titleSize = name.length > 45 ? 24 : name.length > 28 ? 32 : 44;
             const svg = `
                 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
                     <defs>
@@ -370,7 +371,7 @@
                     <circle cx="120" cy="420" r="180" fill="white" fill-opacity="0.08" />
                     <path d="M130 270 L250 150 L340 240 L430 135 L520 245 L650 120 L770 270 Z" fill="white" fill-opacity="0.22"/>
                     <path d="M0 330 C150 270 270 340 400 290 C540 235 650 320 800 260 L800 500 L0 500 Z" fill="white" fill-opacity="0.12"/>
-                    <text x="400" y="310" font-family="Be Vietnam Pro, sans-serif" font-size="44" font-weight="800" fill="white" text-anchor="middle">${name}</text>
+                    <text x="400" y="310" font-family="Be Vietnam Pro, sans-serif" font-size="${titleSize}" font-weight="800" fill="white" text-anchor="middle">${name.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</text>
                     <text x="400" y="355" font-family="Be Vietnam Pro, sans-serif" font-size="22" font-weight="500" fill="white" fill-opacity="0.88" text-anchor="middle">Việt Nam — 34 Tỉnh Thành 2025</text>
                 </svg>`;
             return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
@@ -1683,96 +1684,6 @@
             }
         ];
 
-        // Lấy ảnh minh họa thật từ bài viết Wikipedia tiếng Việt của từng địa phương.
-        // Nếu không có mạng hoặc bài viết không có ảnh, trang giữ nền SVG không phụ thuộc emoji.
-        const wikipediaTitleOverrides = {
-            "TP. Hà Nội": "Hà Nội",
-            "TP. Hải Phòng": "Hải Phòng",
-            "TP. Huế": "Huế",
-            "TP. Đà Nẵng": "Đà Nẵng",
-            "TP. Hồ Chí Minh": "Thành phố Hồ Chí Minh",
-            "TP. Cần Thơ": "Cần Thơ"
-        };
-
-        provincesData.forEach(province => {
-            province.img = createFallbackSvg(province.name, province.region);
-        });
-
-        async function loadProvincePhotos() {
-            const queue = [...provincesData];
-            const workers = Array.from({ length: 6 }, async () => {
-                while (queue.length) {
-                    const province = queue.shift();
-                    const title = wikipediaTitleOverrides[province.name] || province.name.replace(/^TP\.\s*/, "");
-                    try {
-                        const response = await fetch(`https://vi.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
-                        if (!response.ok) continue;
-                        const page = await response.json();
-                        const photo = page.originalimage?.source || page.thumbnail?.source;
-                        if (!photo) continue;
-                        province.img = photo;
-                        province.photoSource = page.content_urls?.desktop?.page || `https://vi.wikipedia.org/wiki/${encodeURIComponent(title)}`;
-                    } catch (_) {
-                        // Giữ nền SVG dự phòng; không chặn các tỉnh khác.
-                    }
-                }
-            });
-            await Promise.all(workers);
-            renderProvincesGrid();
-            if (currentModalProvince) {
-                const heroImg = document.getElementById('modal-hero-img');
-                heroImg.src = currentModalProvince.img;
-            }
-            loadPlacePhotos();
-        }
-
-        async function loadPlacePhotos() {
-            const placeQueue = [];
-            const seen = new Set();
-            provincesData.forEach(province => {
-                province.details.danhlam.forEach(place => {
-                    if (!seen.has(place.title)) {
-                        seen.add(place.title);
-                        placeQueue.push({ province, place });
-                    }
-                });
-                province.details.noinoitieng.forEach(place => {
-                    if (!seen.has(place.title)) {
-                        seen.add(place.title);
-                        placeQueue.push({ province, place });
-                    }
-                });
-            });
-
-            const photoCache = new Map();
-            const workers = Array.from({ length: 8 }, async () => {
-                while (placeQueue.length) {
-                    const { province, place } = placeQueue.shift();
-                    try {
-                        if (photoCache.has(place.title)) {
-                            place.img = photoCache.get(place.title);
-                            continue;
-                        }
-                        const response = await fetch(`https://vi.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(place.title)}`);
-                        if (!response.ok) continue;
-                        const page = await response.json();
-                        const photo = page.originalimage?.source || page.thumbnail?.source;
-                        if (photo) {
-                            place.img = photo;
-                            place.photoSource = page.content_urls?.desktop?.page;
-                            photoCache.set(place.title, photo);
-                        }
-                    } catch (_) {
-                        // Mỗi thẻ vẫn dùng nền riêng theo tên địa danh.
-                    }
-                }
-            });
-            await Promise.all(workers);
-            if (currentModalProvince && (currentTab === 'danhlam' || currentTab === 'noinoitieng')) {
-                renderModalTabContent();
-            }
-        }
-
         const regionStyles = {
             bac: { badge: "bg-teal-100 text-teal-800 border-teal-200", tag: "bg-teal-600 text-white", label: "Miền Bắc" },
             trung: { badge: "bg-orange-100 text-orange-800 border-orange-200", tag: "bg-orange-500 text-white", label: "Miền Trung" },
@@ -2027,7 +1938,6 @@
                                 <div class="p-4 flex-grow">
                                     <h4 class="font-extrabold text-slate-900 text-base mb-1.5">${spot.title}</h4>
                                     <p class="text-slate-600 text-sm leading-relaxed">${spot.desc}</p>
-                                    ${spot.photoSource ? `<a href="${spot.photoSource}" target="_blank" rel="noopener" class="inline-block mt-3 text-xs font-bold text-teal-700 hover:text-teal-900">Nguồn ảnh: Wikipedia →</a>` : ''}
                                 </div>
                             </div>
                         `).join('')}
@@ -2046,7 +1956,6 @@
                                     </div>
                                     <h4 class="font-extrabold text-slate-900 text-lg mb-2">${place.title}</h4>
                                     <p class="text-slate-600 text-sm sm:text-base leading-relaxed">${place.desc}</p>
-                                    ${place.photoSource ? `<a href="${place.photoSource}" target="_blank" rel="noopener" class="inline-block mt-3 text-xs font-bold text-rose-700 hover:text-rose-900">Nguồn ảnh: Wikipedia →</a>` : ''}
                                 </div>
                             </div>
                         `).join('')}
@@ -2090,7 +1999,6 @@
         document.addEventListener('DOMContentLoaded', () => {
             renderRegionBadges();
             renderProvincesGrid();
-            loadProvincePhotos();
 
             document.getElementById('search-input').addEventListener('input', (e) => {
                 currentSearch = e.target.value;
