@@ -371,7 +371,7 @@
                     <circle cx="120" cy="420" r="180" fill="white" fill-opacity="0.08" />
                     <path d="M130 270 L250 150 L340 240 L430 135 L520 245 L650 120 L770 270 Z" fill="white" fill-opacity="0.22"/>
                     <path d="M0 330 C150 270 270 340 400 290 C540 235 650 320 800 260 L800 500 L0 500 Z" fill="white" fill-opacity="0.12"/>
-                    <text x="400" y="310" font-family="Be Vietnam Pro, sans-serif" font-size="${titleSize}" font-weight="800" fill="white" text-anchor="middle">${name.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</text>
+                    <text x="400" y="310" font-family="Be Vietnam Pro, sans-serif" font-size="${titleSize}" font-weight="800" fill="white" text-anchor="middle" opacity="0.0">${name.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</text>
                     <text x="400" y="355" font-family="Be Vietnam Pro, sans-serif" font-size="22" font-weight="500" fill="white" fill-opacity="0.88" text-anchor="middle">Việt Nam — 34 Tỉnh Thành 2025</text>
                 </svg>`;
             return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
@@ -1688,6 +1688,90 @@
             province.img = createFallbackSvg(province.name, province.region);
         });
 
+        const provincePhotoTitles = {
+            "TP. Hà Nội": "Hà Nội",
+            "TP. Hải Phòng": "Hải Phòng",
+            "TP. Huế": "Huế",
+            "TP. Đà Nẵng": "Đà_Nẵng",
+            "TP. Hồ Chí Minh": "Thành_phố_Hồ_Chí_Minh",
+            "TP. Cần Thơ": "Cần Thơ"
+        };
+
+        function placePhotoTitle(title) {
+            return title
+                .replace(/ & /g, "_")
+                .replace(/\s+/g, "_")
+                .replace(/–/g, "-");
+        }
+
+        async function getWikipediaPhoto(title) {
+            for (const candidate of [title, placePhotoTitle(title), provincePhotoTitles[title]]) {
+                if (!candidate) continue;
+                try {
+                    const response = await fetch(
+                        `https://vi.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(candidate)}`
+                    );
+                    if (!response.ok) continue;
+                    const page = await response.json();
+                    const photo = page.originalimage?.source || page.thumbnail?.source;
+                    if (photo) {
+                        return {
+                            photo,
+                            source: page.content_urls?.desktop?.page ||
+                                `https://vi.wikipedia.org/wiki/${encodeURIComponent(candidate)}`
+                        };
+                    }
+                } catch (_) {}
+            }
+            return null;
+        }
+
+        async function loadProvinceAndPlacePhotos() {
+            const provinceQueue = [...provincesData];
+            const provinceWorkers = Array.from({ length: 6 }, async () => {
+                while (provinceQueue.length) {
+                    const province = provinceQueue.shift();
+                    const result = await getWikipediaPhoto(
+                        provincePhotoTitles[province.name] || province.name.replace(/^TP\.\s*/, "")
+                    );
+                    if (result) {
+                        province.img = result.photo;
+                        province.photoSource = result.source;
+                    }
+                }
+            });
+            await Promise.all(provinceWorkers);
+            renderProvincesGrid();
+
+            if (currentModalProvince) {
+                document.getElementById('modal-hero-img').src = currentModalProvince.img;
+            }
+
+            const placeQueue = [];
+            provincesData.forEach(province => {
+                province.details.danhlam.forEach(place => placeQueue.push(place));
+                province.details.noinoitieng.forEach(place => placeQueue.push(place));
+            });
+
+            const uniquePlaces = Array.from(new Map(placeQueue.map(place => [place.title, place])).values());
+            const placeWorkers = Array.from({ length: 8 }, async () => {
+                while (uniquePlaces.length) {
+                    const place = uniquePlaces.shift();
+                    const result = await getWikipediaPhoto(place.title);
+                    if (result) {
+                        place.img = result.photo;
+                        place.photoSource = result.source;
+                    }
+                }
+            });
+            await Promise.all(placeWorkers);
+
+            if (currentModalProvince &&
+                (currentTab === 'danhlam' || currentTab === 'noinoitieng')) {
+                renderModalTabContent();
+            }
+        }
+
         const regionStyles = {
             bac: { badge: "bg-teal-100 text-teal-800 border-teal-200", tag: "bg-teal-600 text-white", label: "Miền Bắc" },
             trung: { badge: "bg-orange-100 text-orange-800 border-orange-200", tag: "bg-orange-500 text-white", label: "Miền Trung" },
@@ -1747,7 +1831,7 @@
                         <div>
                             <!-- Khung ảnh thực tế có fallback SVG -->
                             <div class="relative h-44 bg-slate-200 overflow-hidden">
-                                <img src="${item.img}" alt="Ảnh minh họa ${item.name}" loading="lazy" class="card-img w-full h-full object-cover">
+                                <img src="${item.img}" alt="Ảnh minh họa ${item.name}" loading="lazy" class="card-img w-full h-full object-cover" onerror="this.onerror=null; this.src=createFallbackSvg('${item.name.replace(/'/g, "\\'")}', '${item.region}');">
                                 <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent"></div>
                                 <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-bold shadow ${style.tag}">
                                     ${style.label}
@@ -1788,6 +1872,7 @@
             const style = regionStyles[p.region];
             const heroImg = document.getElementById('modal-hero-img');
             heroImg.src = p.img;
+            heroImg.onerror = () => handleImgError(heroImg, p);
 
             document.getElementById('modal-title').textContent = p.name;
             document.getElementById('modal-subtitle').textContent = p.note;
@@ -1935,7 +2020,7 @@
                         ${d.danhlam.map((spot, idx) => `
                             <div class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm flex flex-col">
                                 <div class="h-32 bg-slate-200 relative overflow-hidden">
-                                    <img src="${spot.img || createFallbackSvg(spot.title, currentModalProvince.region)}" alt="Ảnh ${spot.title}" class="w-full h-full object-cover">
+                                    <img src="${spot.img || createFallbackSvg(spot.title, currentModalProvince.region)}" alt="Ảnh ${spot.title}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src=createFallbackSvg('${spot.title.replace(/'/g, "\\'")}', '${currentModalProvince.region}');">
                                     <span class="absolute top-2 left-2 bg-slate-900/75 text-white text-xs font-bold px-2.5 py-1 rounded-full">Top ${idx + 1}</span>
                                 </div>
                                 <div class="p-4 flex-grow">
@@ -1951,7 +2036,7 @@
                         ${d.noinoitieng.map((place, idx) => `
                             <div class="bg-white rounded-2xl border border-rose-100 shadow-sm flex flex-col overflow-hidden">
                                 <div class="h-32 bg-slate-200">
-                                    <img src="${place.img || createFallbackSvg(place.title, currentModalProvince.region)}" alt="Ảnh ${place.title}" class="w-full h-full object-cover">
+                                    <img src="${place.img || createFallbackSvg(place.title, currentModalProvince.region)}" alt="Ảnh ${place.title}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src=createFallbackSvg('${place.title.replace(/'/g, "\\'")}', '${currentModalProvince.region}');">
                                 </div>
                                 <div class="p-5 flex-grow">
                                     <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold mb-3">
@@ -2002,6 +2087,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             renderRegionBadges();
             renderProvincesGrid();
+            loadProvinceAndPlacePhotos();
 
             document.getElementById('search-input').addEventListener('input', (e) => {
                 currentSearch = e.target.value;
