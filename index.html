@@ -300,7 +300,7 @@
             
             <!-- Ảnh bìa lớn trên cùng -->
             <div class="relative h-52 sm:h-64 shrink-0 bg-slate-800 overflow-hidden">
-                <img id="modal-hero-img" src="" alt="" class="w-full h-full object-cover" onerror="handleImgError(this, currentModalProvince)">
+                <img id="modal-hero-img" src="" alt="" class="w-full h-full object-cover">
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/40 to-transparent"></div>
                 
                 <!-- Nút đóng -->
@@ -1747,7 +1747,7 @@
                         <div>
                             <!-- Khung ảnh thực tế có fallback SVG -->
                             <div class="relative h-44 bg-slate-200 overflow-hidden">
-                                <img src="${item.img}" alt="Ảnh minh họa ${item.name}" loading="lazy" class="card-img w-full h-full object-cover" onerror="this.onerror=null; this.src=createFallbackSvg('${item.name}', '${item.region}');">
+                                <img src="${item.img}" alt="Ảnh minh họa ${item.name}" loading="lazy" class="card-img w-full h-full object-cover">
                                 <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent"></div>
                                 <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-bold shadow ${style.tag}">
                                     ${style.label}
@@ -1788,7 +1788,6 @@
             const style = regionStyles[p.region];
             const heroImg = document.getElementById('modal-hero-img');
             heroImg.src = p.img;
-            heroImg.onerror = () => handleImgError(heroImg, p);
 
             document.getElementById('modal-title').textContent = p.name;
             document.getElementById('modal-subtitle').textContent = p.note;
@@ -1936,7 +1935,7 @@
                         ${d.danhlam.map((spot, idx) => `
                             <div class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm flex flex-col">
                                 <div class="h-32 bg-slate-200 relative overflow-hidden">
-                                    <img src="${spot.img || createFallbackSvg(spot.title, currentModalProvince.region)}" alt="Ảnh ${spot.title}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src=createFallbackSvg('${spot.title.replace(/'/g, "\\'")}', '${currentModalProvince.region}');">
+                                    <img src="${spot.img || createFallbackSvg(spot.title, currentModalProvince.region)}" alt="Ảnh ${spot.title}" class="w-full h-full object-cover">
                                     <span class="absolute top-2 left-2 bg-slate-900/75 text-white text-xs font-bold px-2.5 py-1 rounded-full">Top ${idx + 1}</span>
                                 </div>
                                 <div class="p-4 flex-grow">
@@ -1952,7 +1951,7 @@
                         ${d.noinoitieng.map((place, idx) => `
                             <div class="bg-white rounded-2xl border border-rose-100 shadow-sm flex flex-col overflow-hidden">
                                 <div class="h-32 bg-slate-200">
-                                    <img src="${place.img || createFallbackSvg(place.title, currentModalProvince.region)}" alt="Ảnh ${place.title}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src=createFallbackSvg('${place.title.replace(/'/g, "\\'")}', '${currentModalProvince.region}');">
+                                    <img src="${place.img || createFallbackSvg(place.title, currentModalProvince.region)}" alt="Ảnh ${place.title}" class="w-full h-full object-cover">
                                 </div>
                                 <div class="p-5 flex-grow">
                                     <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold mb-3">
