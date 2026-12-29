@@ -300,7 +300,8 @@
             
             <!-- Ảnh bìa lớn trên cùng -->
             <div class="relative h-52 sm:h-64 shrink-0 bg-slate-800 overflow-hidden">
-                <img id="modal-hero-img" src="" alt="" class="w-full h-full object-cover">
+                <img id="modal-hero-img" src="" alt="" class="w-full h-full object-cover hidden">
+                <div id="modal-hero-status" class="absolute inset-0 flex items-center justify-center text-sm font-semibold text-white/80">Đang tìm ảnh đúng địa danh...</div>
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/40 to-transparent"></div>
                 
                 <!-- Nút đóng -->
@@ -349,12 +350,6 @@
 
     <!-- JAVASCRIPT: DỮ LIỆU ĐẦY ĐỦ 34 TỈNH THÀNH & LOGIC TƯƠNG TÁC -->
     <script>
-        function handleImgError(imgEl, province) {
-            if (!imgEl || !province) return;
-            imgEl.onerror = null;
-            imgEl.src = photoFallback(stablePhotoIndex(province.name));
-        }
-
         // Dữ liệu 34 tỉnh, thành phố (15 Bắc + 11 Trung + 8 Nam = 34)
         const provincesData = [
             // ================= MIỀN BẮC (15) =================
@@ -1656,45 +1651,146 @@
             }
         ];
 
-        const realPhotoIds = [
-            "1509030450996-dd1a26dda07a", "1570366583862-f91883984fde",
-            "1528127269322-539801943592", "1583417319070-4a69db38a482",
-            "1500382017468-9049fed747ef", "1555921015-5532091f6026",
-            "1589786742305-f24d19eedbe5", "1506744038136-46273834b3fb",
-            "1501785888041-af3ef285b470", "1575986767340-5d17ae767ab0",
-            "1519681393784-d120267933ba", "1559592413-7cec4d0cae2b",
-            "1507525428034-b723cf961d3e", "1544551763-46a013bb70d5",
-            "1506953823976-52e1fdc0149a", "1552465011-b4e21bf6e79a",
-            "1506929562872-bb421503ef21", "1511920170033-f8396924c348",
-            "1537956965359-7573183d1f57", "1540202404-a2f29016b523"
-        ];
+        const photoSearchCache = new Map();
+        const ignoredPhotoWords = new Set(["va", "cua", "noi", "cac", "khu", "di", "tich", "danh", "thang", "vietnam"]);
 
-        function realPhotoUrl(index) {
-            return `https://images.unsplash.com/photo-${realPhotoIds[index % realPhotoIds.length]}?auto=format&fit=crop&w=1000&q=82`;
+        function photoWords(value) {
+            return value.normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/đ/g, 'd')
+                .replace(/Đ/g, 'D')
+                .toLowerCase()
+                .split(/[^a-z0-9]+/)
+                .filter(word => word.length > 1 && !ignoredPhotoWords.has(word));
         }
 
-        function photoFallback(index) {
-            return realPhotoUrl(index + 7);
-        }
+        async function findRealPlacePhoto(placeName) {
+            if (photoSearchCache.has(placeName)) return photoSearchCache.get(placeName);
 
-        function stablePhotoIndex(value) {
-            let hash = 0;
-            for (let i = 0; i < value.length; i++) {
-                hash = ((hash << 5) - hash + value.charCodeAt(i)) | 0;
+            const request = (async () => {
+                const params = new URLSearchParams({
+                    action: "query",
+                    generator: "search",
+                    gsrsearch: placeName,
+                    gsrnamespace: "6",
+                    gsrlimit: "10",
+                    prop: "imageinfo",
+                    iiprop: "url",
+                    iiurlwidth: "1000",
+                    format: "json",
+                    origin: "*"
+                });
+                const response = await fetch(`https://commons.wikimedia.org/w/api.php?${params}`);
+                if (!response.ok) throw new Error(`Wikimedia Commons returned ${response.status}`);
+
+                const result = await response.json();
+                const queryWords = new Set(photoWords(placeName));
+                const pages = Object.values(result.query?.pages || []);
+                const candidates = pages.map(page => {
+                    const info = page.imageinfo?.[0];
+                    const filename = page.title?.replace(/^File:/i, "") || "";
+                    const fileWords = new Set(photoWords(filename));
+                    const overlap = [...queryWords].filter(word => fileWords.has(word)).length;
+                    return {
+                        title: filename,
+                        url: info?.thumburl,
+                        source: `https://commons.wikimedia.org/wiki/${encodeURIComponent(page.title || "")}`,
+                        score: overlap / Math.max(1, queryWords.size)
+                    };
+                }).filter(photo => photo.url && photo.score >= 0.3)
+                    .sort((a, b) => b.score - a.score);
+
+                return candidates[0] || null;
+            })();
+
+            photoSearchCache.set(placeName, request);
+            try {
+                return await request;
+            } catch (error) {
+                photoSearchCache.delete(placeName);
+                throw error;
             }
-            return Math.abs(hash);
         }
 
-        function photoCreditLink(url) {
-            return `<a href="${url}" target="_blank" rel="noopener" class="text-xs font-semibold underline underline-offset-2">Ảnh chụp · Unsplash</a>`;
+        async function loadRealPhoto(img) {
+            if (!img || img.dataset.photoLoading === "true") return;
+            img.dataset.photoLoading = "true";
+            const frame = img.closest('.photo-frame');
+            const status = frame?.querySelector('.photo-status');
+            const credit = frame?.querySelector('.photo-credit');
+            const title = img.dataset.photoTitle;
+
+            try {
+                const photo = await findRealPlacePhoto(title);
+                if (!photo) {
+                    if (status) status.textContent = "Chưa tìm thấy ảnh khớp địa danh này.";
+                    return;
+                }
+
+                img.onload = () => {
+                    img.classList.remove('hidden');
+                    if (status) status.classList.add('hidden');
+                    if (credit) {
+                        credit.href = photo.source;
+                        credit.textContent = `Ảnh thật: ${photo.title} · Wikimedia Commons`;
+                        credit.classList.remove('hidden');
+                    }
+                };
+                img.onerror = () => {
+                    img.classList.add('hidden');
+                    if (status) status.textContent = "Ảnh này hiện không tải được.";
+                };
+                img.src = photo.url;
+            } catch (_) {
+                if (status) status.textContent = "Không thể tải ảnh địa danh lúc này.";
+            } finally {
+                img.dataset.photoLoading = "false";
+            }
         }
 
-        provincesData.forEach((province, provinceIndex) => {
-            province.img = realPhotoUrl(provinceIndex);
-            [...province.details.danhlam, ...province.details.noinoitieng].forEach((place, placeIndex) => {
-                place.img = realPhotoUrl((provinceIndex * 6 + placeIndex + 3) % realPhotoIds.length);
+        const photoObserver = "IntersectionObserver" in window
+            ? new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        photoObserver.unobserve(entry.target);
+                        loadRealPhoto(entry.target);
+                    }
+                });
+            }, { rootMargin: "250px" })
+            : null;
+
+        function observeRealPhotos(root) {
+            root.querySelectorAll('img[data-photo-title]').forEach(img => {
+                if (photoObserver) photoObserver.observe(img);
+                else loadRealPhoto(img);
             });
-        });
+        }
+
+        function loadHeroPhoto(placeName) {
+            const img = document.getElementById('modal-hero-img');
+            const status = document.getElementById('modal-hero-status');
+            img.classList.add('hidden');
+            status.textContent = "Đang tìm ảnh đúng địa danh...";
+            findRealPlacePhoto(placeName).then(photo => {
+                if (currentModalProvince?.name.replace(/^TP\.\s*/, "") !== placeName) return;
+                if (!photo) {
+                    status.textContent = "Chưa tìm thấy ảnh khớp địa danh này.";
+                    return;
+                }
+                img.onload = () => {
+                    img.classList.remove('hidden');
+                    status.classList.add('hidden');
+                };
+                img.onerror = () => {
+                    img.classList.add('hidden');
+                    status.classList.remove('hidden');
+                    status.textContent = "Ảnh này hiện không tải được.";
+                };
+                img.src = photo.url;
+            }).catch(() => {
+                status.textContent = "Không thể tải ảnh địa danh lúc này.";
+            });
+        }
 
         const regionStyles = {
             bac: { badge: "bg-teal-100 text-teal-800 border-teal-200", tag: "bg-teal-600 text-white", label: "Miền Bắc" },
@@ -1753,9 +1849,9 @@
                 return `
                     <article onclick="openProvinceModal('${item.id}')" class="province-card bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-sm cursor-pointer flex flex-col justify-between group">
                         <div>
-                            <!-- Ảnh chụp trực tiếp, dự phòng bằng một ảnh chụp khác -->
-                            <div class="relative h-44 bg-slate-200 overflow-hidden">
-                                <img src="${item.img}" alt="Ảnh ${item.name}" loading="lazy" class="card-img w-full h-full object-cover" onerror="this.onerror=null; this.src=photoFallback(stablePhotoIndex('${item.name.replace(/'/g, "\\'")}'));">
+                            <div class="photo-frame relative h-44 bg-slate-800 overflow-hidden">
+                                <img data-photo-title="${item.name}" alt="Ảnh chụp ${item.name}" loading="lazy" class="hidden w-full h-full object-cover">
+                                <div class="photo-status absolute inset-0 flex items-center justify-center px-5 text-center text-sm font-semibold text-white/80">Đang tìm ảnh chụp ${item.name}...</div>
                                 <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent"></div>
                                 <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-bold shadow ${style.tag}">
                                     ${style.label}
@@ -1763,7 +1859,7 @@
                                 ${item.isCity ? `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-400 text-slate-900 shadow">★ TP TW</span>` : ''}
                                 <div class="absolute bottom-3 left-4 right-4 text-white flex items-center justify-between">
                                     <h3 class="text-xl font-extrabold drop-shadow">${item.name}</h3>
-                                    ${photoCreditLink(item.img)}
+                                    <a class="photo-credit hidden text-xs font-semibold underline underline-offset-2" onclick="event.stopPropagation()" target="_blank" rel="noopener"></a>
                                 </div>
                             </div>
 
@@ -1785,6 +1881,7 @@
                     </article>
                 `;
             }).join('');
+            observeRealPhotos(grid);
         }
 
         // 3. Mở Modal chi tiết 6 mục
@@ -1796,8 +1893,7 @@
 
             const style = regionStyles[p.region];
             const heroImg = document.getElementById('modal-hero-img');
-            heroImg.src = p.img;
-            heroImg.onerror = () => handleImgError(heroImg, p);
+            loadHeroPhoto(p.name.replace(/^TP\.\s*/, ""));
 
             document.getElementById('modal-title').textContent = p.name;
             document.getElementById('modal-subtitle').textContent = p.note;
@@ -1944,14 +2040,15 @@
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         ${d.danhlam.map((spot, idx) => `
                             <div class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm flex flex-col">
-                                <div class="h-32 bg-slate-200 relative overflow-hidden">
-                                    <img src="${spot.img}" alt="Ảnh ${spot.title}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src=photoFallback(stablePhotoIndex('${spot.title.replace(/'/g, "\\'")}'));">
+                                <div class="photo-frame relative h-32 bg-slate-800 overflow-hidden">
+                                    <img data-photo-title="${spot.title}" alt="Ảnh chụp ${spot.title}" class="hidden w-full h-full object-cover">
+                                    <div class="photo-status absolute inset-0 flex items-center justify-center px-3 text-center text-xs font-semibold text-white/80">Đang tìm ảnh chụp...</div>
                                     <span class="absolute top-2 left-2 bg-slate-900/75 text-white text-xs font-bold px-2.5 py-1 rounded-full">Top ${idx + 1}</span>
                                 </div>
                                 <div class="p-4 flex-grow">
                                     <h4 class="font-extrabold text-slate-900 text-base mb-1.5">${spot.title}</h4>
                                     <p class="text-slate-600 text-sm leading-relaxed">${spot.desc}</p>
-                                    <div class="mt-3 text-teal-700">${photoCreditLink(spot.img)}</div>
+                                    <a class="photo-credit hidden mt-3 text-xs font-semibold text-teal-700 underline underline-offset-2" target="_blank" rel="noopener"></a>
                                 </div>
                             </div>
                         `).join('')}
@@ -1961,8 +2058,9 @@
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         ${d.noinoitieng.map((place, idx) => `
                             <div class="bg-white rounded-2xl border border-rose-100 shadow-sm flex flex-col overflow-hidden">
-                                <div class="h-32 bg-slate-200">
-                                    <img src="${place.img}" alt="Ảnh ${place.title}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src=photoFallback(stablePhotoIndex('${place.title.replace(/'/g, "\\'")}'));">
+                                <div class="photo-frame relative h-32 bg-slate-800 overflow-hidden">
+                                    <img data-photo-title="${place.title}" alt="Ảnh chụp ${place.title}" class="hidden w-full h-full object-cover">
+                                    <div class="photo-status absolute inset-0 flex items-center justify-center px-3 text-center text-xs font-semibold text-white/80">Đang tìm ảnh chụp...</div>
                                 </div>
                                 <div class="p-5 flex-grow">
                                     <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold mb-3">
@@ -1970,13 +2068,14 @@
                                     </div>
                                     <h4 class="font-extrabold text-slate-900 text-lg mb-2">${place.title}</h4>
                                     <p class="text-slate-600 text-sm sm:text-base leading-relaxed">${place.desc}</p>
-                                    <div class="mt-3 text-rose-700">${photoCreditLink(place.img)}</div>
+                                    <a class="photo-credit hidden mt-3 text-xs font-semibold text-rose-700 underline underline-offset-2" target="_blank" rel="noopener"></a>
                                 </div>
                             </div>
                         `).join('')}
                     </div>`;
             }
             body.innerHTML = provinceSummary + body.innerHTML;
+            observeRealPhotos(body);
         }
 
         function updateActiveTabUI() {
