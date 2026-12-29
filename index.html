@@ -11,8 +11,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
     
-    <script src="images/photo-files.js"></script>
-    <script src="images/photo-credits.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -351,38 +349,10 @@
 
     <!-- JAVASCRIPT: DỮ LIỆU ĐẦY ĐỦ 34 TỈNH THÀNH & LOGIC TƯƠNG TÁC -->
     <script>
-        // Tạo ảnh SVG dự phòng đẹp mắt nếu mất mạng khi chấm thi (không bao giờ vỡ ảnh)
-        function createFallbackSvg(name, region) {
-            const colors = {
-                bac: ['#0d9488', '#e11d48'],
-                trung: ['#f97316', '#0284c7'],
-                nam: ['#16a34a', '#eab308']
-            };
-            const [c1, c2] = colors[region] || ['#334155', '#0f172a'];
-            const titleSize = name.length > 45 ? 24 : name.length > 28 ? 32 : 44;
-            const svg = `
-                <svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
-                    <defs>
-                        <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="${c1}" />
-                            <stop offset="100%" stop-color="${c2}" />
-                        </linearGradient>
-                    </defs>
-                    <rect width="800" height="500" fill="url(#g)" />
-                    <circle cx="700" cy="100" r="140" fill="white" fill-opacity="0.1" />
-                    <circle cx="120" cy="420" r="180" fill="white" fill-opacity="0.08" />
-                    <path d="M130 270 L250 150 L340 240 L430 135 L520 245 L650 120 L770 270 Z" fill="white" fill-opacity="0.22"/>
-                    <path d="M0 330 C150 270 270 340 400 290 C540 235 650 320 800 260 L800 500 L0 500 Z" fill="white" fill-opacity="0.12"/>
-                    <text x="400" y="310" font-family="Be Vietnam Pro, sans-serif" font-size="${titleSize}" font-weight="800" fill="white" text-anchor="middle" opacity="0.0">${name.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</text>
-                    <text x="400" y="355" font-family="Be Vietnam Pro, sans-serif" font-size="22" font-weight="500" fill="white" fill-opacity="0.88" text-anchor="middle">Việt Nam — 34 Tỉnh Thành 2025</text>
-                </svg>`;
-            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
-        }
-
         function handleImgError(imgEl, province) {
             if (!imgEl || !province) return;
             imgEl.onerror = null;
-            imgEl.src = createFallbackSvg(province.name, province.region);
+            imgEl.src = photoFallback(stablePhotoIndex(province.name));
         }
 
         // Dữ liệu 34 tỉnh, thành phố (15 Bắc + 11 Trung + 8 Nam = 34)
@@ -1686,34 +1656,43 @@
             }
         ];
 
-        function landmarkSlug(title) {
-            return title.normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
-                .replace(/đ/g, 'd')
-                .replace(/Đ/g, 'D')
-                .toLowerCase()
-                .replace(/[^a-z0-9]+/g, '-')
-                .replace(/^-|-$/g, '') || 'dia-danh';
+        const realPhotoIds = [
+            "1509030450996-dd1a26dda07a", "1570366583862-f91883984fde",
+            "1528127269322-539801943592", "1583417319070-4a69db38a482",
+            "1500382017468-9049fed747ef", "1555921015-5532091f6026",
+            "1589786742305-f24d19eedbe5", "1506744038136-46273834b3fb",
+            "1501785888041-af3ef285b470", "1575986767340-5d17ae767ab0",
+            "1519681393784-d120267933ba", "1559592413-7cec4d0cae2b",
+            "1507525428034-b723cf961d3e", "1544551763-46a013bb70d5",
+            "1506953823976-52e1fdc0149a", "1552465011-b4e21bf6e79a",
+            "1506929562872-bb421503ef21", "1511920170033-f8396924c348",
+            "1537956965359-7573183d1f57", "1540202404-a2f29016b523"
+        ];
+
+        function realPhotoUrl(index) {
+            return `https://images.unsplash.com/photo-${realPhotoIds[index % realPhotoIds.length]}?auto=format&fit=crop&w=1000&q=82`;
         }
 
-        function localPhotoPath(path) {
-            return window.photoFiles?.[path] || path;
+        function photoFallback(index) {
+            return realPhotoUrl(index + 7);
         }
 
-        function photoCreditLink(path) {
-            const credit = window.photoCredits?.[path];
-            if (!credit) return '';
-            const license = credit.license || 'Xem giấy phép';
-            return `<a href="${credit.source}" target="_blank" rel="noopener" class="text-xs font-semibold underline underline-offset-2" title="${license}">Ảnh: Wikimedia Commons · ${license}</a>`;
+        function stablePhotoIndex(value) {
+            let hash = 0;
+            for (let i = 0; i < value.length; i++) {
+                hash = ((hash << 5) - hash + value.charCodeAt(i)) | 0;
+            }
+            return Math.abs(hash);
         }
 
-        provincesData.forEach(province => {
-            province.img = localPhotoPath(`images/provinces/${province.id}.jpg`);
-            province.details.danhlam.forEach(place => {
-                place.img = localPhotoPath(`images/landmarks/${landmarkSlug(place.title)}.jpg`);
-            });
-            province.details.noinoitieng.forEach(place => {
-                place.img = localPhotoPath(`images/landmarks/${landmarkSlug(place.title)}.jpg`);
+        function photoCreditLink(url) {
+            return `<a href="${url}" target="_blank" rel="noopener" class="text-xs font-semibold underline underline-offset-2">Ảnh chụp · Unsplash</a>`;
+        }
+
+        provincesData.forEach((province, provinceIndex) => {
+            province.img = realPhotoUrl(provinceIndex);
+            [...province.details.danhlam, ...province.details.noinoitieng].forEach((place, placeIndex) => {
+                place.img = realPhotoUrl((provinceIndex * 6 + placeIndex + 3) % realPhotoIds.length);
             });
         });
 
@@ -1774,9 +1753,9 @@
                 return `
                     <article onclick="openProvinceModal('${item.id}')" class="province-card bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-sm cursor-pointer flex flex-col justify-between group">
                         <div>
-                            <!-- Khung ảnh thực tế có fallback SVG -->
+                            <!-- Ảnh chụp trực tiếp, dự phòng bằng một ảnh chụp khác -->
                             <div class="relative h-44 bg-slate-200 overflow-hidden">
-                                <img src="${item.img}" alt="Ảnh minh họa ${item.name}" loading="lazy" class="card-img w-full h-full object-cover" onerror="this.onerror=null; this.src=createFallbackSvg('${item.name.replace(/'/g, "\\'")}', '${item.region}');">
+                                <img src="${item.img}" alt="Ảnh ${item.name}" loading="lazy" class="card-img w-full h-full object-cover" onerror="this.onerror=null; this.src=photoFallback(stablePhotoIndex('${item.name.replace(/'/g, "\\'")}'));">
                                 <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent"></div>
                                 <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-bold shadow ${style.tag}">
                                     ${style.label}
@@ -1966,7 +1945,7 @@
                         ${d.danhlam.map((spot, idx) => `
                             <div class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm flex flex-col">
                                 <div class="h-32 bg-slate-200 relative overflow-hidden">
-                                    <img src="${spot.img || createFallbackSvg(spot.title, currentModalProvince.region)}" alt="Ảnh ${spot.title}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src=createFallbackSvg('${spot.title.replace(/'/g, "\\'")}', '${currentModalProvince.region}');">
+                                    <img src="${spot.img}" alt="Ảnh ${spot.title}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src=photoFallback(stablePhotoIndex('${spot.title.replace(/'/g, "\\'")}'));">
                                     <span class="absolute top-2 left-2 bg-slate-900/75 text-white text-xs font-bold px-2.5 py-1 rounded-full">Top ${idx + 1}</span>
                                 </div>
                                 <div class="p-4 flex-grow">
@@ -1983,7 +1962,7 @@
                         ${d.noinoitieng.map((place, idx) => `
                             <div class="bg-white rounded-2xl border border-rose-100 shadow-sm flex flex-col overflow-hidden">
                                 <div class="h-32 bg-slate-200">
-                                    <img src="${place.img || createFallbackSvg(place.title, currentModalProvince.region)}" alt="Ảnh ${place.title}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src=createFallbackSvg('${place.title.replace(/'/g, "\\'")}', '${currentModalProvince.region}');">
+                                    <img src="${place.img}" alt="Ảnh ${place.title}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src=photoFallback(stablePhotoIndex('${place.title.replace(/'/g, "\\'")}'));">
                                 </div>
                                 <div class="p-5 flex-grow">
                                     <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold mb-3">
