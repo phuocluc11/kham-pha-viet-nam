@@ -1668,6 +1668,8 @@
             if (photoSearchCache.has(placeName)) return photoSearchCache.get(placeName);
 
             const request = (async () => {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 9000);
                 const params = new URLSearchParams({
                     action: "query",
                     generator: "search",
@@ -1680,10 +1682,17 @@
                     format: "json",
                     origin: "*"
                 });
-                const response = await fetch(`https://commons.wikimedia.org/w/api.php?${params}`);
-                if (!response.ok) throw new Error(`Wikimedia Commons returned ${response.status}`);
+                let result;
+                try {
+                    const response = await fetch(`https://commons.wikimedia.org/w/api.php?${params}`, {
+                        signal: controller.signal
+                    });
+                    if (!response.ok) throw new Error(`Wikimedia Commons returned ${response.status}`);
+                    result = await response.json();
+                } finally {
+                    clearTimeout(timeoutId);
+                }
 
-                const result = await response.json();
                 const queryWords = new Set(photoWords(placeName));
                 const pages = Object.values(result.query?.pages || []);
                 const candidates = pages.map(page => {
@@ -1723,7 +1732,9 @@
             try {
                 const photo = await findRealPlacePhoto(title);
                 if (!photo) {
-                    if (status) status.textContent = "Chưa tìm thấy ảnh khớp địa danh này.";
+                    if (status) {
+                        status.innerHTML = `Chưa tìm thấy ảnh khớp. <a class="underline" href="https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=${encodeURIComponent(title)}" target="_blank" rel="noopener">Tìm ảnh ${title}</a>`;
+                    }
                     return;
                 }
 
@@ -1738,11 +1749,23 @@
                 };
                 img.onerror = () => {
                     img.classList.add('hidden');
-                    if (status) status.textContent = "Ảnh này hiện không tải được.";
+                    if (status) {
+                        status.innerHTML = `Ảnh không tải được. <a class="underline" href="${photo.source}" target="_blank" rel="noopener">Mở nguồn ảnh</a>`;
+                    }
                 };
                 img.src = photo.url;
+                const imageTimeout = setTimeout(() => {
+                    if (!img.complete || img.naturalWidth === 0) {
+                        img.classList.add('hidden');
+                        if (status) {
+                            status.innerHTML = `Ảnh không phản hồi. <a class="underline" href="${photo.source}" target="_blank" rel="noopener">Mở nguồn ảnh</a>`;
+                        }
+                    }
+                }, 10000);
+                img.addEventListener('load', () => clearTimeout(imageTimeout), { once: true });
+                img.addEventListener('error', () => clearTimeout(imageTimeout), { once: true });
             } catch (_) {
-                if (status) status.textContent = "Không thể tải ảnh địa danh lúc này.";
+                if (status) status.textContent = "Không tải được ảnh. Kiểm tra kết nối Internet rồi thử lại.";
             } finally {
                 img.dataset.photoLoading = "false";
             }
@@ -1774,7 +1797,7 @@
             findRealPlacePhoto(placeName).then(photo => {
                 if (currentModalProvince?.name.replace(/^TP\.\s*/, "") !== placeName) return;
                 if (!photo) {
-                    status.textContent = "Chưa tìm thấy ảnh khớp địa danh này.";
+                    status.innerHTML = `Chưa tìm thấy ảnh khớp. <a class="underline" href="https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=${encodeURIComponent(placeName)}" target="_blank" rel="noopener">Tìm ảnh ${placeName}</a>`;
                     return;
                 }
                 img.onload = () => {
@@ -1784,11 +1807,18 @@
                 img.onerror = () => {
                     img.classList.add('hidden');
                     status.classList.remove('hidden');
-                    status.textContent = "Ảnh này hiện không tải được.";
+                    status.innerHTML = `Ảnh không tải được. <a class="underline" href="${photo.source}" target="_blank" rel="noopener">Mở nguồn ảnh</a>`;
                 };
                 img.src = photo.url;
+                setTimeout(() => {
+                    if (!img.complete || img.naturalWidth === 0) {
+                        img.classList.add('hidden');
+                        status.classList.remove('hidden');
+                        status.innerHTML = `Ảnh không phản hồi. <a class="underline" href="${photo.source}" target="_blank" rel="noopener">Mở nguồn ảnh</a>`;
+                    }
+                }, 10000);
             }).catch(() => {
-                status.textContent = "Không thể tải ảnh địa danh lúc này.";
+                status.innerHTML = `Không thể tải ảnh. <a class="underline" href="https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=${encodeURIComponent(placeName)}" target="_blank" rel="noopener">Tìm ảnh ${placeName}</a>`;
             });
         }
 
