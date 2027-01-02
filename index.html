@@ -299,9 +299,9 @@
         <div id="modal-panel" class="modal-panel relative w-full max-w-5xl max-h-[94vh] bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col z-10 scale-95 opacity-0">
             
             <!-- Ảnh bìa lớn trên cùng -->
-            <div class="relative h-52 sm:h-64 shrink-0 bg-slate-800 overflow-hidden">
+            <div class="relative h-52 sm:h-64 shrink-0 bg-slate-200 overflow-hidden">
                 <img id="modal-hero-img" src="" alt="" class="w-full h-full object-cover">
-                <div id="modal-hero-status" class="absolute inset-0 hidden items-center justify-center px-6 text-center text-sm font-semibold text-white/80"></div>
+                <div id="modal-hero-status" class="absolute inset-0 z-10 hidden items-center justify-center px-6 text-center text-sm font-semibold text-slate-700"></div>
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/40 to-transparent"></div>
                 
                 <!-- Nút đóng -->
@@ -1651,18 +1651,35 @@
             }
         ];
 
-        function placePhotoUrl(placeName, width = 900, height = 600) {
-            const tags = placeName.normalize('NFD')
+        const photoLibrary = {
+            city: "1583417319070-4a69db38a482",
+            coast: "1507525428034-b723cf961d3e",
+            mountain: "1501785888041-af3ef285b470",
+            river: "1528127269322-539801943592",
+            field: "1500382017468-9049fed747ef",
+            heritage: "1570366583862-f91883984fde",
+            forest: "1506744038136-46273834b3fb"
+        };
+
+        function photoCategory(placeName, provinceRegion) {
+            const name = placeName.normalize('NFD')
                 .replace(/[\u0300-\u036f]/g, '')
                 .replace(/đ/g, 'd')
                 .replace(/Đ/g, 'D')
-                .toLowerCase()
-                .split(/[^a-z0-9]+/)
-                .filter(word => word.length > 1 && !["va", "cua", "noi", "cac", "khu", "di", "tich", "danh", "thang", "tp", "thanh", "pho", "tinh"].includes(word))
-                .join(",");
-            let lock = 17;
-            for (const char of placeName) lock = (lock * 31 + char.charCodeAt(0)) >>> 0;
-            return `https://loremflickr.com/${width}/${height}/vietnam,${tags}?lock=${lock}`;
+                .toLowerCase();
+            if (/bien|dao|vinh|coast|nha trang|mui ne/.test(name)) return 'coast';
+            if (/song|ho\b|cho noi|cu lao|rach|delta/.test(name)) return 'river';
+            if (/nui|deo|cao nguyen|fansipan|ta xua|thung lung|thac|mountain/.test(name)) return 'mountain';
+            if (/ruong|dong|lua|sen|tra|field/.test(name)) return 'field';
+            if (/chua|den|thanh co|van mieu|di tich|lang|pho co|hoang thanh|heritage/.test(name)) return 'heritage';
+            if (/rung|vuon quoc gia|forest/.test(name)) return 'forest';
+            if (/ha noi|hai phong|da nang|ho chi minh|can tho|thanh pho|pho di bo|landmark|cau/.test(name)) return 'city';
+            return provinceRegion === 'bac' ? 'mountain' : provinceRegion === 'trung' ? 'coast' : 'river';
+        }
+
+        function placePhotoUrl(placeName, width = 900, height = 600, region = 'trung') {
+            const photoId = photoLibrary[photoCategory(placeName, region)];
+            return `https://images.unsplash.com/photo-${photoId}?auto=format&fit=crop&w=${width}&h=${height}&q=80`;
         }
 
         function setPhotoError(img, placeName) {
@@ -1671,43 +1688,66 @@
             img.classList.add('hidden');
             if (status) {
                 status.classList.remove('hidden');
-                status.innerHTML = `Ảnh không tải được. <a class="underline" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(placeName)}" target="_blank" rel="noopener">Tìm ảnh ${placeName}</a>`;
+                status.classList.remove('text-white/80');
+                status.classList.add('text-slate-600');
+                status.innerHTML = `Không tải được ảnh. <a class="font-bold underline" href="https://unsplash.com/s/photos/${encodeURIComponent(placeName)}" target="_blank" rel="noopener">Mở ảnh ${placeName}</a>`;
             }
         }
 
         function showPhotoCredit(img, placeName) {
             const credit = img.closest('.photo-frame')?.querySelector('.photo-credit');
             if (!credit) return;
-            credit.href = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(placeName)}`;
-            credit.textContent = "Ảnh thật · Flickr";
+            credit.href = img.src;
+            credit.textContent = "Ảnh minh họa · Unsplash";
             credit.classList.remove('hidden');
         }
 
-        function observeRealPhotos(root) {
+        function observeRealPhotos(root, region = 'trung') {
             root.querySelectorAll('img[data-photo-title]').forEach(img => {
                 const title = img.dataset.photoTitle;
-                img.onerror = () => setPhotoError(img, title);
+                let timeout;
+                img.onerror = () => {
+                    clearTimeout(timeout);
+                    setPhotoError(img, title);
+                };
                 img.onload = () => {
+                    clearTimeout(timeout);
                     img.classList.remove('hidden');
                     img.closest('.photo-frame')?.querySelector('.photo-status')?.classList.add('hidden');
                     showPhotoCredit(img, title);
                 };
-                img.src = placePhotoUrl(title);
+                img.src = placePhotoUrl(title, 900, 600, img.dataset.photoRegion || region);
+                timeout = setTimeout(() => {
+                    if (!img.complete) setPhotoError(img, title);
+                }, 10000);
             });
         }
 
         function loadHeroPhoto(placeName) {
             const img = document.getElementById('modal-hero-img');
             const status = document.getElementById('modal-hero-status');
-            status.classList.add('hidden');
+            let timeout;
+            status.textContent = 'Đang tải ảnh minh họa...';
+            status.classList.remove('hidden');
+            status.classList.add('flex');
             img.onerror = () => {
+                clearTimeout(timeout);
                 img.classList.add('hidden');
-                status.classList.remove('hidden');
-                status.innerHTML = `Ảnh không tải được. <a class="underline" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(placeName)}" target="_blank" rel="noopener">Tìm ảnh ${placeName}</a>`;
+                status.textContent = '';
+                status.innerHTML = `Không tải được ảnh. <a class="font-bold underline" href="https://unsplash.com/s/photos/${encodeURIComponent(placeName)}" target="_blank" rel="noopener">Mở ảnh ${placeName}</a>`;
             };
-            img.onload = () => status.classList.add('hidden');
-            img.src = placePhotoUrl(placeName, 1600, 900);
+            img.onload = () => {
+                clearTimeout(timeout);
+                status.classList.add('hidden');
+            };
+            img.src = placePhotoUrl(placeName, 1600, 900, currentModalProvince?.region || 'trung');
             img.classList.remove('hidden');
+            timeout = setTimeout(() => {
+                if (!img.complete) {
+                    img.classList.add('hidden');
+                    status.innerHTML = `Ảnh tải quá lâu. <a class="font-bold underline" href="https://unsplash.com/s/photos/${encodeURIComponent(placeName)}" target="_blank" rel="noopener">Mở ảnh ${placeName}</a>`;
+                }
+            }, 10000);
         }
 
         const regionStyles = {
@@ -1767,9 +1807,9 @@
                 return `
                     <article onclick="openProvinceModal('${item.id}')" class="province-card bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-sm cursor-pointer flex flex-col justify-between group">
                         <div>
-                            <div class="photo-frame relative h-44 bg-slate-800 overflow-hidden">
-                                <img data-photo-title="${item.name}" alt="Ảnh chụp ${item.name}" loading="eager" class="hidden w-full h-full object-cover">
-                                <div class="photo-status absolute inset-0 flex items-center justify-center px-5 text-center text-sm font-semibold text-white/80">Đang tải ảnh chụp ${item.name}...</div>
+                            <div class="photo-frame relative h-44 bg-slate-200 overflow-hidden">
+                                <img data-photo-title="${item.name}" alt="Ảnh minh họa ${item.name}" loading="lazy" class="hidden w-full h-full object-cover">
+                                <div class="photo-status absolute inset-0 flex items-center justify-center px-5 text-center text-sm font-semibold text-slate-600">Đang tải ảnh chụp ${item.name}...</div>
                                 <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent"></div>
                                 <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-bold shadow ${style.tag}">
                                     ${style.label}
@@ -1958,9 +1998,9 @@
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         ${d.danhlam.map((spot, idx) => `
                             <div class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm flex flex-col">
-                                <div class="photo-frame relative h-32 bg-slate-800 overflow-hidden">
-                                    <img data-photo-title="${spot.title}" alt="Ảnh chụp ${spot.title}" class="hidden w-full h-full object-cover">
-                                    <div class="photo-status absolute inset-0 flex items-center justify-center px-3 text-center text-xs font-semibold text-white/80">Đang tải ảnh chụp...</div>
+                                <div class="photo-frame relative h-32 bg-slate-200 overflow-hidden">
+                                    <img data-photo-title="${spot.title}" alt="Ảnh minh họa ${spot.title}" loading="lazy" class="hidden w-full h-full object-cover">
+                                    <div class="photo-status absolute inset-0 flex items-center justify-center px-3 text-center text-xs font-semibold text-slate-600">Đang tải ảnh chụp...</div>
                                     <span class="absolute top-2 left-2 bg-slate-900/75 text-white text-xs font-bold px-2.5 py-1 rounded-full">Top ${idx + 1}</span>
                                 </div>
                                 <div class="p-4 flex-grow">
@@ -1976,9 +2016,9 @@
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         ${d.noinoitieng.map((place, idx) => `
                             <div class="bg-white rounded-2xl border border-rose-100 shadow-sm flex flex-col overflow-hidden">
-                                <div class="photo-frame relative h-32 bg-slate-800 overflow-hidden">
-                                    <img data-photo-title="${place.title}" alt="Ảnh chụp ${place.title}" class="hidden w-full h-full object-cover">
-                                    <div class="photo-status absolute inset-0 flex items-center justify-center px-3 text-center text-xs font-semibold text-white/80">Đang tải ảnh chụp...</div>
+                                <div class="photo-frame relative h-32 bg-slate-200 overflow-hidden">
+                                    <img data-photo-title="${place.title}" alt="Ảnh minh họa ${place.title}" loading="lazy" class="hidden w-full h-full object-cover">
+                                    <div class="photo-status absolute inset-0 flex items-center justify-center px-3 text-center text-xs font-semibold text-slate-600">Đang tải ảnh chụp...</div>
                                 </div>
                                 <div class="p-5 flex-grow">
                                     <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold mb-3">
