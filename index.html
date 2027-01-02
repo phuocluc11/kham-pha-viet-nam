@@ -300,8 +300,8 @@
             
             <!-- Ảnh bìa lớn trên cùng -->
             <div class="relative h-52 sm:h-64 shrink-0 bg-slate-800 overflow-hidden">
-                <img id="modal-hero-img" src="" alt="" class="w-full h-full object-cover hidden">
-                <div id="modal-hero-status" class="absolute inset-0 flex items-center justify-center text-sm font-semibold text-white/80">Đang tìm ảnh đúng địa danh...</div>
+                <img id="modal-hero-img" src="" alt="" class="w-full h-full object-cover">
+                <div id="modal-hero-status" class="absolute inset-0 hidden items-center justify-center px-6 text-center text-sm font-semibold text-white/80"></div>
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/40 to-transparent"></div>
                 
                 <!-- Nút đóng -->
@@ -1651,175 +1651,63 @@
             }
         ];
 
-        const photoSearchCache = new Map();
-        const ignoredPhotoWords = new Set(["va", "cua", "noi", "cac", "khu", "di", "tich", "danh", "thang", "vietnam"]);
-
-        function photoWords(value) {
-            return value.normalize('NFD')
+        function placePhotoUrl(placeName, width = 900, height = 600) {
+            const tags = placeName.normalize('NFD')
                 .replace(/[\u0300-\u036f]/g, '')
                 .replace(/đ/g, 'd')
                 .replace(/Đ/g, 'D')
                 .toLowerCase()
                 .split(/[^a-z0-9]+/)
-                .filter(word => word.length > 1 && !ignoredPhotoWords.has(word));
+                .filter(word => word.length > 1 && !["va", "cua", "noi", "cac", "khu", "di", "tich", "danh", "thang", "tp", "thanh", "pho", "tinh"].includes(word))
+                .join(",");
+            let lock = 17;
+            for (const char of placeName) lock = (lock * 31 + char.charCodeAt(0)) >>> 0;
+            return `https://loremflickr.com/${width}/${height}/vietnam,${tags}?lock=${lock}`;
         }
 
-        async function findRealPlacePhoto(placeName) {
-            if (photoSearchCache.has(placeName)) return photoSearchCache.get(placeName);
-
-            const request = (async () => {
-                const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 9000);
-                const params = new URLSearchParams({
-                    action: "query",
-                    generator: "search",
-                    gsrsearch: placeName,
-                    gsrnamespace: "6",
-                    gsrlimit: "10",
-                    prop: "imageinfo",
-                    iiprop: "url",
-                    iiurlwidth: "1000",
-                    format: "json",
-                    origin: "*"
-                });
-                let result;
-                try {
-                    const response = await fetch(`https://commons.wikimedia.org/w/api.php?${params}`, {
-                        signal: controller.signal
-                    });
-                    if (!response.ok) throw new Error(`Wikimedia Commons returned ${response.status}`);
-                    result = await response.json();
-                } finally {
-                    clearTimeout(timeoutId);
-                }
-
-                const queryWords = new Set(photoWords(placeName));
-                const pages = Object.values(result.query?.pages || []);
-                const candidates = pages.map(page => {
-                    const info = page.imageinfo?.[0];
-                    const filename = page.title?.replace(/^File:/i, "") || "";
-                    const fileWords = new Set(photoWords(filename));
-                    const overlap = [...queryWords].filter(word => fileWords.has(word)).length;
-                    return {
-                        title: filename,
-                        url: info?.thumburl,
-                        source: `https://commons.wikimedia.org/wiki/${encodeURIComponent(page.title || "")}`,
-                        score: overlap / Math.max(1, queryWords.size)
-                    };
-                }).filter(photo => photo.url && photo.score >= 0.3)
-                    .sort((a, b) => b.score - a.score);
-
-                return candidates[0] || null;
-            })();
-
-            photoSearchCache.set(placeName, request);
-            try {
-                return await request;
-            } catch (error) {
-                photoSearchCache.delete(placeName);
-                throw error;
-            }
-        }
-
-        async function loadRealPhoto(img) {
-            if (!img || img.dataset.photoLoading === "true") return;
-            img.dataset.photoLoading = "true";
+        function setPhotoError(img, placeName) {
             const frame = img.closest('.photo-frame');
             const status = frame?.querySelector('.photo-status');
-            const credit = frame?.querySelector('.photo-credit');
-            const title = img.dataset.photoTitle;
-
-            try {
-                const photo = await findRealPlacePhoto(title);
-                if (!photo) {
-                    if (status) {
-                        status.innerHTML = `Chưa tìm thấy ảnh khớp. <a class="underline" href="https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=${encodeURIComponent(title)}" target="_blank" rel="noopener">Tìm ảnh ${title}</a>`;
-                    }
-                    return;
-                }
-
-                img.onload = () => {
-                    img.classList.remove('hidden');
-                    if (status) status.classList.add('hidden');
-                    if (credit) {
-                        credit.href = photo.source;
-                        credit.textContent = `Ảnh thật: ${photo.title} · Wikimedia Commons`;
-                        credit.classList.remove('hidden');
-                    }
-                };
-                img.onerror = () => {
-                    img.classList.add('hidden');
-                    if (status) {
-                        status.innerHTML = `Ảnh không tải được. <a class="underline" href="${photo.source}" target="_blank" rel="noopener">Mở nguồn ảnh</a>`;
-                    }
-                };
-                img.src = photo.url;
-                const imageTimeout = setTimeout(() => {
-                    if (!img.complete || img.naturalWidth === 0) {
-                        img.classList.add('hidden');
-                        if (status) {
-                            status.innerHTML = `Ảnh không phản hồi. <a class="underline" href="${photo.source}" target="_blank" rel="noopener">Mở nguồn ảnh</a>`;
-                        }
-                    }
-                }, 10000);
-                img.addEventListener('load', () => clearTimeout(imageTimeout), { once: true });
-                img.addEventListener('error', () => clearTimeout(imageTimeout), { once: true });
-            } catch (_) {
-                if (status) status.textContent = "Không tải được ảnh. Kiểm tra kết nối Internet rồi thử lại.";
-            } finally {
-                img.dataset.photoLoading = "false";
+            img.classList.add('hidden');
+            if (status) {
+                status.classList.remove('hidden');
+                status.innerHTML = `Ảnh không tải được. <a class="underline" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(placeName)}" target="_blank" rel="noopener">Tìm ảnh ${placeName}</a>`;
             }
         }
 
-        const photoObserver = "IntersectionObserver" in window
-            ? new IntersectionObserver(entries => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        photoObserver.unobserve(entry.target);
-                        loadRealPhoto(entry.target);
-                    }
-                });
-            }, { rootMargin: "250px" })
-            : null;
+        function showPhotoCredit(img, placeName) {
+            const credit = img.closest('.photo-frame')?.querySelector('.photo-credit');
+            if (!credit) return;
+            credit.href = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(placeName)}`;
+            credit.textContent = "Ảnh thật · Flickr";
+            credit.classList.remove('hidden');
+        }
 
         function observeRealPhotos(root) {
             root.querySelectorAll('img[data-photo-title]').forEach(img => {
-                if (photoObserver) photoObserver.observe(img);
-                else loadRealPhoto(img);
+                const title = img.dataset.photoTitle;
+                img.onerror = () => setPhotoError(img, title);
+                img.onload = () => {
+                    img.classList.remove('hidden');
+                    img.closest('.photo-frame')?.querySelector('.photo-status')?.classList.add('hidden');
+                    showPhotoCredit(img, title);
+                };
+                img.src = placePhotoUrl(title);
             });
         }
 
         function loadHeroPhoto(placeName) {
             const img = document.getElementById('modal-hero-img');
             const status = document.getElementById('modal-hero-status');
-            img.classList.add('hidden');
-            status.textContent = "Đang tìm ảnh đúng địa danh...";
-            findRealPlacePhoto(placeName).then(photo => {
-                if (currentModalProvince?.name.replace(/^TP\.\s*/, "") !== placeName) return;
-                if (!photo) {
-                    status.innerHTML = `Chưa tìm thấy ảnh khớp. <a class="underline" href="https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=${encodeURIComponent(placeName)}" target="_blank" rel="noopener">Tìm ảnh ${placeName}</a>`;
-                    return;
-                }
-                img.onload = () => {
-                    img.classList.remove('hidden');
-                    status.classList.add('hidden');
-                };
-                img.onerror = () => {
-                    img.classList.add('hidden');
-                    status.classList.remove('hidden');
-                    status.innerHTML = `Ảnh không tải được. <a class="underline" href="${photo.source}" target="_blank" rel="noopener">Mở nguồn ảnh</a>`;
-                };
-                img.src = photo.url;
-                setTimeout(() => {
-                    if (!img.complete || img.naturalWidth === 0) {
-                        img.classList.add('hidden');
-                        status.classList.remove('hidden');
-                        status.innerHTML = `Ảnh không phản hồi. <a class="underline" href="${photo.source}" target="_blank" rel="noopener">Mở nguồn ảnh</a>`;
-                    }
-                }, 10000);
-            }).catch(() => {
-                status.innerHTML = `Không thể tải ảnh. <a class="underline" href="https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=${encodeURIComponent(placeName)}" target="_blank" rel="noopener">Tìm ảnh ${placeName}</a>`;
-            });
+            status.classList.add('hidden');
+            img.onerror = () => {
+                img.classList.add('hidden');
+                status.classList.remove('hidden');
+                status.innerHTML = `Ảnh không tải được. <a class="underline" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(placeName)}" target="_blank" rel="noopener">Tìm ảnh ${placeName}</a>`;
+            };
+            img.onload = () => status.classList.add('hidden');
+            img.src = placePhotoUrl(placeName, 1600, 900);
+            img.classList.remove('hidden');
         }
 
         const regionStyles = {
@@ -1880,8 +1768,8 @@
                     <article onclick="openProvinceModal('${item.id}')" class="province-card bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-sm cursor-pointer flex flex-col justify-between group">
                         <div>
                             <div class="photo-frame relative h-44 bg-slate-800 overflow-hidden">
-                                <img data-photo-title="${item.name}" alt="Ảnh chụp ${item.name}" loading="lazy" class="hidden w-full h-full object-cover">
-                                <div class="photo-status absolute inset-0 flex items-center justify-center px-5 text-center text-sm font-semibold text-white/80">Đang tìm ảnh chụp ${item.name}...</div>
+                                <img data-photo-title="${item.name}" alt="Ảnh chụp ${item.name}" loading="eager" class="hidden w-full h-full object-cover">
+                                <div class="photo-status absolute inset-0 flex items-center justify-center px-5 text-center text-sm font-semibold text-white/80">Đang tải ảnh chụp ${item.name}...</div>
                                 <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent"></div>
                                 <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-bold shadow ${style.tag}">
                                     ${style.label}
@@ -2072,7 +1960,7 @@
                             <div class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm flex flex-col">
                                 <div class="photo-frame relative h-32 bg-slate-800 overflow-hidden">
                                     <img data-photo-title="${spot.title}" alt="Ảnh chụp ${spot.title}" class="hidden w-full h-full object-cover">
-                                    <div class="photo-status absolute inset-0 flex items-center justify-center px-3 text-center text-xs font-semibold text-white/80">Đang tìm ảnh chụp...</div>
+                                    <div class="photo-status absolute inset-0 flex items-center justify-center px-3 text-center text-xs font-semibold text-white/80">Đang tải ảnh chụp...</div>
                                     <span class="absolute top-2 left-2 bg-slate-900/75 text-white text-xs font-bold px-2.5 py-1 rounded-full">Top ${idx + 1}</span>
                                 </div>
                                 <div class="p-4 flex-grow">
@@ -2090,7 +1978,7 @@
                             <div class="bg-white rounded-2xl border border-rose-100 shadow-sm flex flex-col overflow-hidden">
                                 <div class="photo-frame relative h-32 bg-slate-800 overflow-hidden">
                                     <img data-photo-title="${place.title}" alt="Ảnh chụp ${place.title}" class="hidden w-full h-full object-cover">
-                                    <div class="photo-status absolute inset-0 flex items-center justify-center px-3 text-center text-xs font-semibold text-white/80">Đang tìm ảnh chụp...</div>
+                                    <div class="photo-status absolute inset-0 flex items-center justify-center px-3 text-center text-xs font-semibold text-white/80">Đang tải ảnh chụp...</div>
                                 </div>
                                 <div class="p-5 flex-grow">
                                     <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold mb-3">
